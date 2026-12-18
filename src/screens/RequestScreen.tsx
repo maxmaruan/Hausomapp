@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Match, NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
+import { StatusBar } from '../components/StatusBar';
 
 export function RequestScreen({
   match,
@@ -17,7 +18,8 @@ export function RequestScreen({
   const [message, setMessage] = useState(defaultMessage);
 
   return (
-    <main className="app-shell app-shell--with-nav">
+    <main className="app-shell app-shell--with-nav app-shell--mint">
+      <StatusBar />
       <section className="screen-content request-screen">
         <button className="back-link" onClick={onBack}>
           <img src="figma/icons/arrow-left-circle.svg" alt="" width={24} height={24} />

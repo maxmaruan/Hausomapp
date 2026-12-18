@@ -2,6 +2,7 @@ import { matches } from '../data/matches';
 import { MatchKind, NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { MatchCard } from '../components/MatchCard';
+import { StatusBar } from '../components/StatusBar';
 
 const filters: { id: MatchKind; label: string }[] = [
   { id: 'landlord', label: 'Landlord' },
@@ -29,7 +30,8 @@ export function MeetScreen({
   const feed = matches.filter((match) => match.kind === activeFilter);
 
   return (
-    <main className="app-shell app-shell--with-nav">
+    <main className="app-shell app-shell--with-nav app-shell--app">
+      <StatusBar dark={false} />
       <section className="screen-content meet-screen">
         <header className="meet-header">
           <h1>Meet</h1>

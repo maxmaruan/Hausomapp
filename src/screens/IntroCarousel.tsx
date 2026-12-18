@@ -1,6 +1,20 @@
 import { useRef, useState } from 'react';
+import { StatusBar } from '../components/StatusBar';
 
-const SLIDES = 3;
+const SLIDES = [
+  {
+    title: 'Renting, but human.',
+    body: 'A trust-first rental platform replacing fragmented search with verified people and smart matching.',
+  },
+  {
+    title: 'Skip the scattered search.',
+    body: 'No more jumping between Telegram groups, portals, and unverified listings. Everything you need sits in one calm place.',
+  },
+  {
+    title: 'Be seen and Move in.',
+    body: 'Verified profiles on both sides. Clear expectations before you chat. Connect with people you actually trust.',
+  },
+];
 
 export function IntroCarousel({ onDone }: { onDone: () => void }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -10,7 +24,7 @@ export function IntroCarousel({ onDone }: { onDone: () => void }) {
     const el = trackRef.current;
     if (!el) return;
     const i = Math.round(el.scrollLeft / el.clientWidth);
-    setActive(Math.max(0, Math.min(SLIDES - 1, i)));
+    setActive(Math.max(0, Math.min(SLIDES.length - 1, i)));
   };
 
   const goTo = (i: number) => {
@@ -20,60 +34,38 @@ export function IntroCarousel({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <main className="app-shell intro-carousel">
-      <div className="ic-track" ref={trackRef} onScroll={handleScroll}>
-        <section className="ic-slide intro-hero">
-          <video className="intro-video" src="intro-welcoming.mp4" autoPlay muted loop playsInline preload="auto" poster="4534_1.png" />
-          <div className="intro-scrim" />
-          <div className="intro-hero-content">
-            <h1 className="intro-hero-title">
-              Renting
-              <br />
-              but human
-            </h1>
-            <p className="intro-hero-tagline">Changing renting process from boring and hopeless to joyful and inspiring.</p>
-          </div>
-        </section>
+    <main className="stage-host">
+      <div className="stage stage--photo">
+        <video className="wc-media" src="intro-welcoming.mp4" poster="figma/welcome-hero.png" autoPlay muted loop playsInline preload="auto" />
+        <div className="wc-grad" />
+        <StatusBar dark={false} />
+        <img className="wc-word" src="figma/logo-wordmark-cream.svg" alt="Hausom" />
 
-        <section className="ic-slide story-screen">
-          <img className="story-bg" src="mascot-sad.png" alt="A lonely, worn-out creature with nowhere to call home" />
-          <div className="story-scrim" />
-          <div className="story-hero-content">
-            <div className="story-eyebrow story-eyebrow--muted">The problem</div>
-            <h1 className="story-title">Finding a home feels lonely and cold.</h1>
-            <p className="story-tagline">
-              A hundred messages out, a few replies back &#8212; judged on your papers before anyone learns your name.
-            </p>
-          </div>
-        </section>
-
-        <section className="ic-slide story-screen">
-          <img className="story-bg" src="mascot-home.png" alt="The same creature, happy and at home with a warm drink" />
-          <div className="story-scrim" />
-          <div className="story-hero-content">
-            <div className="story-eyebrow">The solution</div>
-            <h1 className="story-title">Until you find your people.</h1>
-            <p className="story-tagline">
-              Hausom matches you by who you are &#8212; so you find a home, and someone you can trust in it.
-            </p>
-          </div>
-        </section>
-      </div>
-
-      <div className="ic-bottom">
-        <div className="ic-dots">
-          {Array.from({ length: SLIDES }).map((_, i) => (
-            <button
-              key={i}
-              className={`ic-dot ${i === active ? 'ic-dot--active' : ''}`}
-              aria-label={`Go to slide ${i + 1}`}
-              onClick={() => goTo(i)}
-            />
+        <div className="wc-swipe" ref={trackRef} onScroll={handleScroll}>
+          {SLIDES.map((slide) => (
+            <span key={slide.title} />
           ))}
         </div>
-        <button className={`ic-action ${active === SLIDES - 1 ? 'ic-action--final' : ''}`} onClick={onDone}>
-          {active === SLIDES - 1 ? 'Get started' : 'Skip intro'}
-        </button>
+
+        <div className="wc-bottom">
+          <div className="wc-text">
+            <h1>{SLIDES[active].title}</h1>
+            <p>{SLIDES[active].body}</p>
+          </div>
+          <div className="wc-dots">
+            {SLIDES.map((_, i) => (
+              <button
+                key={i}
+                className={`wc-dot ${i === active ? 'wc-dot--active' : ''}`}
+                aria-label={`Go to slide ${i + 1}`}
+                onClick={() => goTo(i)}
+              />
+            ))}
+          </div>
+          <button className="wc-cta" onClick={onDone}>
+            GET STARTED
+          </button>
+        </div>
       </div>
     </main>
   );

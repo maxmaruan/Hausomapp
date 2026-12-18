@@ -4,7 +4,11 @@ import { getMatch } from './data/matches';
 import { chatThreads as initialChatThreads } from './data/chats';
 import { SplashScreen } from './screens/SplashScreen';
 import { IntroCarousel } from './screens/IntroCarousel';
+import { LoginScreen } from './screens/LoginScreen';
+import { NameScreen } from './screens/NameScreen';
+import { PhotoScreen } from './screens/PhotoScreen';
 import { RoleScreen } from './screens/RoleScreen';
+import { VerifyScreen } from './screens/VerifyScreen';
 import { MeetScreen } from './screens/MeetScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { RequestScreen } from './screens/RequestScreen';
@@ -112,9 +116,13 @@ function App() {
   };
 
   if (screen === 'splash') return <SplashScreen stage={preloaderStage} />;
-  if (screen === 'intro') return <IntroCarousel onDone={() => setScreen('role')} />;
+  if (screen === 'intro') return <IntroCarousel onDone={() => setScreen('login')} />;
+  if (screen === 'login') return <LoginScreen onContinue={() => setScreen('setupName')} onCancel={() => setScreen('intro')} />;
+  if (screen === 'setupName') return <NameScreen onContinue={() => setScreen('setupPhoto')} />;
+  if (screen === 'setupPhoto') return <PhotoScreen onContinue={() => setScreen('role')} />;
   if (screen === 'role')
-    return <RoleScreen selectedRole={selectedRole} setSelectedRole={setSelectedRole} onContinue={() => setScreen('meet')} />;
+    return <RoleScreen selectedRole={selectedRole} setSelectedRole={setSelectedRole} onContinue={() => setScreen('verify')} />;
+  if (screen === 'verify') return <VerifyScreen onContinue={() => setScreen('meet')} />;
 
   if (screen === 'detail' && selectedMatchId) {
     const match = getMatch(selectedMatchId);

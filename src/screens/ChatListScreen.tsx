@@ -1,6 +1,7 @@
 import { ChatThread, NavTab } from '../types';
 import { getMatch } from '../data/matches';
 import { BottomNav } from '../components/BottomNav';
+import { StatusBar } from '../components/StatusBar';
 
 export function ChatListScreen({
   threads,
@@ -12,7 +13,8 @@ export function ChatListScreen({
   onNavigate: (tab: NavTab) => void;
 }) {
   return (
-    <main className="app-shell app-shell--with-nav">
+    <main className="app-shell app-shell--with-nav app-shell--app">
+      <StatusBar dark={false} />
       <section className="screen-content chat-list-screen">
         <header className="chat-list-header">
           <p className="eyebrow">HAUSOM</p>

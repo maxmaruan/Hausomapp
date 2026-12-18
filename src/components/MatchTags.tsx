@@ -1,35 +1,46 @@
-const tagIcons: Record<string, string> = {
-  'Similar budget': 'figma/icons/coins-hand.svg',
-  'Pets friendly': 'figma/icons/eye.svg',
-  'Aligned Living Habits': 'figma/icons/building-05.svg',
-  'Verified profiles': 'figma/icons/fingerprint-04.svg',
-  'Date matched': 'figma/icons/calendar-check-02.svg',
-  'Smoking tolerant': 'figma/icons/music-note-01.svg',
-  'Early bird': 'figma/icons/calendar-check-02.svg',
-  'Remote worker': 'figma/icons/fingerprint-04.svg',
-  'No smoking': 'figma/icons/music-note-01.svg',
-  Social: 'figma/icons/eye.svg',
-  'Night owl': 'figma/icons/calendar-check-02.svg',
-  Vegan: 'figma/icons/building-05.svg',
+import {
+  BadgeCheck,
+  CalendarCheck,
+  Cigarette,
+  CigaretteOff,
+  HandCoins,
+  HeartHandshake,
+  Laptop,
+  Leaf,
+  LucideIcon,
+  Moon,
+  PawPrint,
+  Sunrise,
+  Users,
+} from 'lucide-react';
+
+const tagIcons: Record<string, LucideIcon> = {
+  'Similar budget': HandCoins,
+  'Pets friendly': PawPrint,
+  'Aligned Living Habits': HeartHandshake,
+  'Verified profiles': BadgeCheck,
+  'Date matched': CalendarCheck,
+  'Smoking tolerant': Cigarette,
+  'Early bird': Sunrise,
+  'Remote worker': Laptop,
+  'No smoking': CigaretteOff,
+  Social: Users,
+  'Night owl': Moon,
+  Vegan: Leaf,
 };
 
-export function MatchTags({
-  tags,
-  compact = false,
-  tone = 'cream',
-}: {
-  tags: string[];
-  compact?: boolean;
-  tone?: 'cream' | 'white';
-}) {
+export function MatchTags({ tags, tone = 'cream' }: { tags: string[]; tone?: 'cream' | 'white' }) {
   return (
-    <div className={`tag-list ${compact ? 'tag-list--compact' : ''} ${tone === 'white' ? 'tag-list--white' : ''}`}>
-      {tags.map((tag) => (
-        <span className="tag" key={tag}>
-          <img src={tagIcons[tag] ?? 'figma/icons/fingerprint-04.svg'} alt="" width={14} height={14} />
-          {tag}
-        </span>
-      ))}
+    <div className={`tag-list ${tone === 'white' ? 'tag-list--white' : ''}`}>
+      {tags.map((tag) => {
+        const Icon = tagIcons[tag] ?? BadgeCheck;
+        return (
+          <span className="tag" key={tag}>
+            <Icon size={14} strokeWidth={1.8} aria-hidden />
+            {tag}
+          </span>
+        );
+      })}
     </div>
   );
 }

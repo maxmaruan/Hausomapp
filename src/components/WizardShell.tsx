@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { StatusBar } from './StatusBar';
 
 export function WizardShell({
   step,
@@ -23,24 +23,37 @@ export function WizardShell({
   bare?: boolean;
 }) {
   return (
-    <main className="app-shell wizard-shell">
-      <header className="wizard-header">
-        <button className="back-link wizard-back" onClick={onBack} aria-label="Back">
-          <ArrowLeft size={18} />
-        </button>
-        <div className="wizard-progress">
-          {Array.from({ length: totalSteps }).map((_, index) => (
-            <span className={`wizard-dot ${index <= step ? 'wizard-dot--active' : ''}`} key={index} />
-          ))}
+    <main className="stage-host">
+      <div className="stage stage--mint ob-wizard">
+        <StatusBar />
+
+        <div className="ob-wizard-top">
+          <button className="ob-wizard-back" onClick={onBack} aria-label="Back">
+            <img src="figma/icons/arrow-left-circle.svg" alt="" width={24} height={24} />
+          </button>
+          <img className="ob-wizard-tile" src="figma/icons/h-tile.svg" alt="Hausom" />
+          {totalSteps > 1 && (
+            <div className="ob-wizard-progress">
+              {Array.from({ length: totalSteps }).map((_, index) => (
+                <span className={`ob-wizard-dot ${index <= step ? 'ob-wizard-dot--on' : ''}`} key={index} />
+              ))}
+            </div>
+          )}
         </div>
-      </header>
-      <div className={`wizard-body ${bare ? 'wizard-body--bare' : ''}`}>
-        {eyebrow && <p className="eyebrow wizard-eyebrow">{eyebrow}</p>}
-        {title && <h1 className="wizard-title">{title}</h1>}
-        {subtitle && <p className="wizard-subtitle">{subtitle}</p>}
-        {children}
+
+        <div className={`ob-wizard-body ${bare ? 'ob-wizard-body--bare' : ''}`}>
+          {!bare && (eyebrow || title || subtitle) && (
+            <div className="ob-wizard-head">
+              {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+              {title && <h1 className="ob-h1 ob-wizard-title">{title}</h1>}
+              {subtitle && <p className="ob-wizard-sub">{subtitle}</p>}
+            </div>
+          )}
+          {children}
+        </div>
+
+        {footer && <div className="ob-wizard-footer">{footer}</div>}
       </div>
-      <div className="wizard-footer">{footer}</div>
     </main>
   );
 }

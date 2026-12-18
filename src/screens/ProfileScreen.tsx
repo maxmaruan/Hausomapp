@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronRight, CreditCard, HelpCircle, LogOut, Settings, Sparkles, UserRound } from 'lucide-react';
 import { NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
+import { StatusBar } from '../components/StatusBar';
 
 export function ProfileScreen({
   onNavigate,
@@ -15,7 +16,8 @@ export function ProfileScreen({
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
-    <main className="app-shell app-shell--with-nav">
+    <main className="app-shell app-shell--with-nav app-shell--mint">
+      <StatusBar />
       <section className="screen-content profile-screen">
         <header className="profile-header">
           <div className="avatar avatar--large">M</div>
