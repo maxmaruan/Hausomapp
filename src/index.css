@@ -11,11 +11,11 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: #ECECEC; min-height: 100vh; display: flex; align-items: safe center; justify-content: safe center; padding: 24px 0; overflow: auto; }
+body { margin: 0; background: #ECECEC; }
 button, textarea { font: inherit; }
 button { border: 0; cursor: pointer; }
 
-.app-shell { position: relative; display: flex; flex-direction: column; width: 390px; height: 844px; flex: 0 0 auto; overflow: hidden; border-radius: 44px; background: #FFF4F2; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.app-shell { position: relative; display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #FFF4F2; }
 .app-shell--with-nav { padding-bottom: 0; }
 .screen-content { flex: 1; min-height: 0; overflow-y: auto; padding: 28px 20px 30px; }
 /* App tabs — dark-green system from the Meet macet */
@@ -62,9 +62,16 @@ h1 em, .subheading em { font-style: normal; color: #E92E1E; }
 
 /* ===== Phone stage — 390 wide, fills viewport height (Figma spacing 1:1) ===== */
 .stage-host { display: contents; }
-.stage { position: relative; width: 390px; height: 844px; flex: 0 0 auto; border-radius: 44px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.stage { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
 .stage--mint { background: #E3EEE9; }
 .stage--photo { background: #123C28; }
+
+/* Wide window (desktop preview): render the app inside a centered phone mockup.
+   On real phones the base rules above make it full-screen responsive. */
+@media (min-width: 480px) {
+  body { min-height: 100vh; display: flex; align-items: safe center; justify-content: safe center; padding: 24px 0; overflow: auto; }
+  .app-shell, .stage { width: 390px; height: 844px; flex: 0 0 auto; border-radius: 44px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+}
 .ob-h1 { margin: 0; font-size: 34.545px; line-height: 1; letter-spacing: -1.7273px; font-weight: 700; }
 
 /* Welcome carousel — video hero (Figma 377:1714, auto-layout 1:1) */
