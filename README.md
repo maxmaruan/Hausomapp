@@ -18,3 +18,6 @@ Until a domain is connected the site is at `https://maxmaruan.github.io/Hausomap
 
 ## Domain
 See `docs/DOMAIN.md`.
+
+## Indexing is switched off
+Until the privacy policy is filled in and the early-access form sends data, the pages carry `noindex` and `robots.txt` disallows everything. To open the site to search engines: remove the `robots` meta from `landing/index.html` and `landing/privacy/index.html`, and restore `robots.txt` to `Allow: /` with the sitemap line (see `docs/RELEASE.md`).
