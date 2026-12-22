@@ -32,7 +32,6 @@ export function FavoritesScreen({
       <StatusBar dark={false} />
       <section className="screen-content favorites-screen">
         <header className="favorites-header">
-          <p className="eyebrow">YOUR</p>
           <h1>Favourite</h1>
         </header>
         <div className="filter-tabs">

@@ -1,5 +1,7 @@
 import {
   BadgeCheck,
+  Bike,
+  Building2,
   CalendarCheck,
   Cigarette,
   CigaretteOff,
@@ -8,13 +10,20 @@ import {
   Laptop,
   Leaf,
   LucideIcon,
+  MapPin,
+  Maximize2,
   Moon,
   PawPrint,
+  Sofa,
+  Sun,
   Sunrise,
+  Trees,
   Users,
+  Wifi,
 } from 'lucide-react';
 
 const tagIcons: Record<string, LucideIcon> = {
+  // Compatibility / people
   'Similar budget': HandCoins,
   'Pets friendly': PawPrint,
   'Aligned Living Habits': HeartHandshake,
@@ -27,6 +36,18 @@ const tagIcons: Record<string, LucideIcon> = {
   Social: Users,
   'Night owl': Moon,
   Vegan: Leaf,
+  // Apartment highlights (seeker-facing)
+  'Budget-friendly': HandCoins,
+  'Pet-friendly': PawPrint,
+  Furnished: Sofa,
+  Balcony: Sun,
+  'Bright & sunny': Sun,
+  'Fast internet': Wifi,
+  'Central location': MapPin,
+  'Quiet courtyard': Trees,
+  'Bike included': Bike,
+  Elevator: Building2,
+  Spacious: Maximize2,
 };
 
 export function MatchTags({ tags, tone = 'cream' }: { tags: string[]; tone?: 'cream' | 'white' }) {

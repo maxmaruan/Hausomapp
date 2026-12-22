@@ -51,7 +51,7 @@ export function MatchCard({
               <p>{match.dates}</p>
             </div>
           </div>
-          <MatchTags tags={match.tags} />
+          <MatchTags tags={hasAvatar ? match.cardTags ?? match.tags : match.tags} />
         </div>
 
         <div className="mc-footer">

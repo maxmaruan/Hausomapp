@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, CreditCard, HelpCircle, LogOut, Settings, Sparkles, UserRound } from 'lucide-react';
+import { BadgeCheck, ChevronRight, CreditCard, HelpCircle, LogOut, MapPin, Settings, Sparkles, UserRound } from 'lucide-react';
 import { NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -19,16 +19,36 @@ export function ProfileScreen({
     <main className="app-shell app-shell--with-nav app-shell--mint">
       <StatusBar />
       <section className="screen-content profile-screen">
-        <header className="profile-header">
-          <div className="avatar avatar--large">M</div>
-          <div>
-            <h1>Marie</h1>
-            <p>@marie_berlin</p>
-          </div>
-          <button className="profile-settings-button" onClick={() => setSettingsOpen(true)} aria-label="Settings">
+        <div className="profile-hero">
+          <img className="profile-hero-photo" src="figma/avatar-1.png" alt="Marie" />
+          <button className="profile-hero-settings" onClick={() => setSettingsOpen(true)} aria-label="Settings">
             <Settings size={18} />
           </button>
-        </header>
+          <div className="profile-hero-overlay">
+            <span className="profile-hero-badge">
+              <BadgeCheck size={14} strokeWidth={2} /> Verified
+            </span>
+            <h1>Marie, 44</h1>
+            <p className="profile-hero-meta">
+              <MapPin size={14} strokeWidth={1.8} /> Berlin, Kreuzberg · @marie_berlin
+            </p>
+          </div>
+        </div>
+
+        <div className="profile-stats">
+          <div className="profile-stat">
+            <strong>90%</strong>
+            <span>Match rate</span>
+          </div>
+          <div className="profile-stat">
+            <strong>4.9</strong>
+            <span>Trust score</span>
+          </div>
+          <div className="profile-stat">
+            <strong>12</strong>
+            <span>Saved homes</span>
+          </div>
+        </div>
 
         <div className="profile-actions">
           <button className="profile-action-card profile-action-card--primary" onClick={onOpenRequest}>

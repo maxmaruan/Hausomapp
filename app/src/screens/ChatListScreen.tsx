@@ -17,7 +17,6 @@ export function ChatListScreen({
       <StatusBar dark={false} />
       <section className="screen-content chat-list-screen">
         <header className="chat-list-header">
-          <p className="eyebrow">HAUSOM</p>
           <h1>Chat</h1>
         </header>
         <div className="chat-thread-list">

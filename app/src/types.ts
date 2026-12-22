@@ -57,11 +57,22 @@ export interface Match {
   dates: string;
   price: string;
   tags: string[];
+  cardTags?: string[];
   matchScore: number;
   languages?: string;
   quote?: string;
   about?: string;
   social?: boolean;
+  // Apartment details (landlord listings)
+  rooms?: number;
+  size?: string;
+  floor?: string;
+  furnished?: boolean;
+  deposit?: string;
+  features?: string[];
+  // Person details (tenant / roommate)
+  occupation?: string;
+  highlights?: string[];
 }
 
 export interface ChatMessage {
