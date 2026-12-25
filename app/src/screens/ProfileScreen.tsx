@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, ChevronRight, CreditCard, HelpCircle, House, LogOut, MapPin, Settings, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
+import { BadgeCheck, ChevronRight, CreditCard, HelpCircle, LogOut, MapPin, Settings, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -9,11 +9,13 @@ export function ProfileScreen({
   onOpenProfileSetup,
   onOpenRequest,
   onOpen,
+  hasRequest,
 }: {
   onNavigate: (tab: NavTab) => void;
   onOpenProfileSetup: () => void;
   onOpenRequest: () => void;
-  onOpen: (screen: 'myPlace' | 'verification' | 'subscription') => void;
+  onOpen: (screen: 'verification' | 'subscription') => void;
+  hasRequest: boolean;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -58,8 +60,8 @@ export function ProfileScreen({
               <Sparkles size={22} />
             </span>
             <span className="profile-action-text">
-              <strong>Create request</strong>
-              <small>Tell us what you’re looking for — matching starts here</small>
+              <strong>{hasRequest ? 'My request' : 'Create request'}</strong>
+              <small>{hasRequest ? 'Details, photos and visibility' : 'Tell us what you’re looking for — matching starts here'}</small>
             </span>
             <ChevronRight size={20} />
           </button>
@@ -76,7 +78,6 @@ export function ProfileScreen({
           </button>
 
           {([
-            ['myPlace', House, 'My place', 'Photos, details and visibility'],
             ['verification', ShieldCheck, 'Trust & verification', 'Identity, work and social profile'],
           ] as const).map(([id, Icon, title, sub]) => (
             <button className="profile-action-card" key={id} onClick={() => onOpen(id)}>

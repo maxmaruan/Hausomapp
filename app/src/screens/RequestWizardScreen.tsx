@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Building2, CalendarDays, Check, ChevronDown, DoorOpen, HandCoins, MapPin, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Building2, CalendarDays, Check, ChevronDown, DoorOpen, HandCoins, ImagePlus, MapPin, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { ActionBar } from '../components/Page';
 import { StatusBar } from '../components/StatusBar';
 import { LookingFor, RequestData, RequestDuration } from '../types';
@@ -12,7 +12,7 @@ const TOTAL_STEPS = 7;
 const lookingForOptions: { id: LookingFor; title: string; subtitle: string; icon: typeof DoorOpen }[] = [
   { id: 'room', title: 'A room in a shared flat', subtitle: 'Your own room, shared kitchen and living space.', icon: DoorOpen },
   { id: 'apartment', title: 'A whole apartment', subtitle: 'The entire place, just for you.', icon: Building2 },
-  { id: 'entire-home', title: 'Roommates to join me', subtitle: 'I already have the place, looking for people.', icon: Users },
+  { id: 'entire-home', title: 'People for my place', subtitle: 'I have a place, looking for a tenant or roommate.', icon: Users },
 ];
 
 const durationOptions: { id: RequestDuration; label: string }[] = [
@@ -50,6 +50,9 @@ export function RequestWizardScreen({
 
   const back = () => (step === 0 ? onExit() : setStep((s) => s - 1));
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1));
+  const hasPlace = request.lookingFor === 'entire-home';
+  const toggleFeature = (f: string) =>
+    setRequest((prev) => ({ ...prev, features: prev.features.includes(f) ? prev.features.filter((x) => x !== f) : [...prev.features, f] }));
 
   if (step === 0) {
     return (
@@ -76,7 +79,7 @@ export function RequestWizardScreen({
       <WizardShell
         step={1}
         totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 1 OF 5"
+        eyebrow={hasPlace ? 'STEP 1 OF 3' : 'STEP 1 OF 5'}
         title="What are you looking for?"
         onBack={back}
         footer={
@@ -107,6 +110,68 @@ export function RequestWizardScreen({
           })}
         </div>
       </WizardShell>
+    );
+  }
+
+  if (hasPlace && step === 2) {
+    return (
+      <WizardShell step={2} totalSteps={TOTAL_STEPS} eyebrow="STEP 2 OF 3" title="Show your place"
+        subtitle="Real photos, natural light. No need to stage it." onBack={back}
+        footer={<button className="primary-button" onClick={next}>Continue</button>}>
+        <div className="photo-grid">
+          {[0, 1, 2, 3].map((i) =>
+            i < request.photos ? <img key={i} src={`figma/apartment-${(i % 3) + 1}.png`} alt="" /> : (
+              <button key={i} onClick={() => setRequest((prev) => ({ ...prev, photos: prev.photos + 1 }))}>
+                <ImagePlus size={22} strokeWidth={1.6} />Add photo
+              </button>
+            ))}
+        </div>
+      </WizardShell>
+    );
+  }
+
+  if (hasPlace && step === 3) {
+    return (
+      <WizardShell step={3} totalSteps={TOTAL_STEPS} eyebrow="STEP 3 OF 3" title="Tell us about the place"
+        onBack={back} footer={<button className="primary-button" onClick={() => setStep(TOTAL_STEPS - 1)}>Review request</button>}>
+        <input className="line-input" aria-label="Location" value={request.location}
+          onChange={(event) => setRequest((prev) => ({ ...prev, location: event.target.value }))} />
+        <input className="line-input" aria-label="Price per month" inputMode="numeric" value={request.placePrice}
+          onChange={(event) => setRequest((prev) => ({ ...prev, placePrice: event.target.value }))} />
+        <input className="line-input" aria-label="Available" placeholder="Available from" value={request.moveInDate}
+          onChange={(event) => setRequest((prev) => ({ ...prev, moveInDate: event.target.value }))} />
+        <div className="chip-group">
+          {['A room', 'Whole apartment'].map((t) => (
+            <button key={t} className={`chip ${request.placeType === t ? 'chip--selected' : ''}`}
+              onClick={() => setRequest((prev) => ({ ...prev, placeType: t }))}>{t}</button>
+          ))}
+        </div>
+        <div className="chip-group">
+          {['Furnished', 'Balcony', 'Pets friendly', 'No smoking', 'Quiet house'].map((f) => (
+            <button key={f} className={`chip ${request.features.includes(f) ? 'chip--selected' : ''}`} onClick={() => toggleFeature(f)}>{f}</button>
+          ))}
+        </div>
+      </WizardShell>
+    );
+  }
+
+  if (hasPlace && step === TOTAL_STEPS - 1) {
+    return (
+      <main className="app-shell app-shell--mint">
+        <StatusBar />
+        <section className="screen-content pg">
+          <h1 className="pg-title">Your request</h1>
+          <img className="pg-photo" src="figma/apartment-1.png" alt="Your place" />
+          <p className="pg-sub"><strong>{request.placeType} in {request.location}</strong></p>
+          <p className="pg-sub">{request.moveInDate || 'Flexible dates'} · {request.placePrice} € / month</p>
+          <div className="pg-chips">{request.features.map((f) => <span className="pg-tag" key={f}>{f}</span>)}</div>
+        </section>
+        <ActionBar link="Back" onLink={() => setStep(3)} label="Find my matches"
+          onClick={() => {
+            setRequest((prev) => ({ ...prev, submitted: true }));
+            onSubmit();
+          }} />
+      </main>
     );
   }
 

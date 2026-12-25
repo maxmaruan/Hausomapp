@@ -18,7 +18,7 @@ export type Screen =
   | 'myProfile'
   | 'myRequest'
   | 'scanning' | 'welcome' | 'idDocument' | 'requestSent' | 'incoming' | 'matched' | 'viewing' | 'sharePhone'
-  | 'documents' | 'report' | 'subscription' | 'verification' | 'checking' | 'verified' | 'myPlace';
+  | 'documents' | 'report' | 'subscription' | 'verification' | 'checking' | 'verified' | 'requestHome';
 
 export type NavTab = 'meet' | 'favorite' | 'chat' | 'profile';
 
@@ -46,6 +46,12 @@ export interface RequestData {
   lifestyleTags: string[];
   mustHaves: string[];
   submitted: boolean;
+  // Filled when the request comes with a place
+  photos: number;
+  placePrice: string;
+  placeType: string;
+  features: string[];
+  visible: boolean;
 }
 
 export interface Match {

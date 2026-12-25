@@ -18,7 +18,7 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { ProfileSetupScreen } from './screens/ProfileSetupScreen';
 import { RequestWizardScreen } from './screens/RequestWizardScreen';
 import {
-  Checked, Documents, IdDocument, Incoming, Matched, MyPlace, Report, RequestSent, Scanning, SharePhone,
+  Checked, Documents, IdDocument, Incoming, Matched, MyRequest, Report, RequestSent, Scanning, SharePhone,
   Subscription, Verification, Viewing, Welcome,
 } from './screens/FlowScreens';
 
@@ -41,6 +41,11 @@ const initialRequest: RequestData = {
   lifestyleTags: [],
   mustHaves: [],
   submitted: false,
+  photos: 1,
+  placePrice: '1200',
+  placeType: 'Whole apartment',
+  features: ['Furnished', 'Pets friendly'],
+  visible: true,
 };
 
 function App() {
@@ -156,7 +161,16 @@ function App() {
   if (screen === 'report') return <Report onBack={toThread} />;
   if (screen === 'subscription') return <Subscription onBack={() => setScreen('profile')} />;
   if (screen === 'verification') return <Verification onBack={() => setScreen('profile')} onIdentity={() => setScreen('idDocument')} />;
-  if (screen === 'myPlace') return <MyPlace onBack={() => setScreen('profile')} />;
+  if (screen === 'requestHome')
+    return (
+      <MyRequest
+        request={requestData}
+        onBack={() => setScreen('profile')}
+        onEdit={() => setScreen('myRequest')}
+        onRequests={() => setScreen('incoming')}
+        onToggleVisible={() => setRequestData((prev) => ({ ...prev, visible: !prev.visible }))}
+      />
+    );
 
   if (screen === 'detail' && selectedMatchId) {
     const match = getMatch(selectedMatchId);
@@ -199,12 +213,16 @@ function App() {
     const thread = chatThreads.find((item) => item.id === selectedThreadId);
     if (thread)
       return (
-        <ChatDetailScreen thread={thread} onBack={() => setScreen('chatList')} onSendMessage={(text) => sendMessage(thread.id, text)} onAction={setScreen} />
+        <ChatDetailScreen thread={thread} onBack={() => setScreen('chatList')} onSendMessage={(text) => sendMessage(thread.id, text)} onAction={(action) => {
+          if (action === 'profile') openMatch(thread.matchId);
+          else setScreen(action);
+        }} />
       );
   }
 
   if (screen === 'profile')
-    return <ProfileScreen onNavigate={navigateTab} onOpenProfileSetup={() => setScreen('myProfile')} onOpenRequest={() => setScreen('myRequest')} onOpen={setScreen} />;
+    return <ProfileScreen onNavigate={navigateTab} onOpenProfileSetup={() => setScreen('myProfile')} onOpenRequest={() => setScreen(requestData.submitted ? 'requestHome' : 'myRequest')}
+      hasRequest={requestData.submitted} onOpen={setScreen} />;
 
   if (screen === 'myProfile')
     return <ProfileSetupScreen profile={profile} setProfile={setProfile} onExit={() => (onboarding ? enterApp() : setScreen('profile'))} />;

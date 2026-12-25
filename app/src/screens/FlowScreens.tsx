@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
-  Ban, BadgeCheck, Briefcase, CalendarDays, Check, FileText, Flag, Heart, ImagePlus, Phone,
+  Ban, BadgeCheck, Briefcase, CalendarDays, Check, FileText, Flag, Heart, MessageSquare, Phone,
   ShieldAlert, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { ActionBar, Hero, Page, Row } from '../components/Page';
+import { RequestData } from '../types';
 
 type Go = () => void;
 
@@ -167,55 +168,18 @@ export function Checked({ verified, onNext }: { verified: boolean; onNext: Go })
   );
 }
 
-/* Landlord side: photos, details, preview, my place. */
-export function MyPlace({ onBack }: { onBack: Go }) {
-  const [step, setStep] = useState<'home' | 'photos' | 'about' | 'preview'>('home');
-  const [photos, setPhotos] = useState(1);
-  const [price, setPrice] = useState('1200');
-  const [city, setCity] = useState('Berlin, Kreuzberg');
-  const [type, setType] = useState(['Whole apartment']);
-  const [has, setHas] = useState(['Furnished', 'Pets friendly']);
-  const [visible, setVisible] = useState(true);
-  if (step === 'photos')
-    return (
-      <Page title="Show your place" sub="Real photos, natural light. No need to stage it." onBack={() => setStep('home')}
-        bar={<ActionBar link="Back" onLink={() => setStep('home')} label="Continue" onClick={() => setStep('about')} />}>
-        <div className="photo-grid">
-          {[0, 1, 2, 3].map((i) =>
-            i < photos ? <img key={i} src={`figma/apartment-${(i % 3) + 1}.png`} alt="" /> : (
-              <button key={i} onClick={() => setPhotos(photos + 1)}><ImagePlus size={22} strokeWidth={1.6} />Add photo</button>
-            ))}
-        </div>
-        <p className="pg-sub">Step 1 of 3</p>
-      </Page>
-    );
-  if (step === 'about')
-    return (
-      <Page title="Tell us about the place" onBack={() => setStep('photos')}
-        bar={<ActionBar link="Back" onLink={() => setStep('photos')} label="Continue" onClick={() => setStep('preview')} />}>
-        <input className="line-input" value={city} onChange={(e) => setCity(e.target.value)} />
-        <input className="line-input" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} />
-        <Chips options={['A room', 'Whole apartment']} value={type} onToggle={(v) => setType([v])} />
-        <Chips options={['Furnished', 'Balcony', 'Pets friendly', 'No smoking', 'Quiet house']} value={has} onToggle={(v) => setHas(flip(has, v))} />
-        <p className="pg-sub">Step 2 of 3</p>
-      </Page>
-    );
-  if (step === 'preview')
-    return (
-      <Page title={`Flat in ${city}`} onBack={() => setStep('about')}
-        bar={<ActionBar link="Edit" onLink={() => setStep('about')} label="Publish" onClick={() => setStep('home')} />}>
-        <img className="pg-photo" src="figma/apartment-1.png" alt="" />
-        <p className="pg-sub">{type[0]} · {price} € / month</p>
-        <div className="pg-chips">{has.map((t) => <span className="pg-tag" key={t}>{t}</span>)}</div>
-      </Page>
-    );
+/* The person's own request, with the place when there is one. */
+export function MyRequest({ request, onBack, onEdit, onRequests, onToggleVisible }: {
+  request: RequestData; onBack: Go; onEdit: Go; onRequests: Go; onToggleVisible: Go;
+}) {
+  const hasPlace = request.lookingFor === 'entire-home';
   return (
-    <Page title="My place" back="Profile" onBack={onBack}>
-      <img className="pg-photo" src="figma/apartment-1.png" alt="" />
+    <Page title="My request" back="Profile" onBack={onBack}>
+      {hasPlace && <img className="pg-photo" src="figma/apartment-1.png" alt="Your place" />}
       <div className="rows">
-        <Row icon={ImagePlus} title="Photos" sub={`${photos} added`} onClick={() => setStep('photos')} />
-        <Row icon={CalendarDays} title="Edit listing" sub={`${city} · ${price} €`} onClick={() => setStep('about')} />
-        <Row icon={Heart} title="Visible to matches" onClick={() => setVisible(!visible)} end={<span className={`switch ${visible ? 'switch--on' : ''}`} />} />
+        <Row icon={MessageSquare} title="Requests" sub="1 new" onClick={onRequests} />
+        <Row icon={CalendarDays} title="Edit request" sub={hasPlace ? 'Photos, dates, price' : 'Dates, area, budget'} onClick={onEdit} />
+        <Row icon={Heart} title="Visible to matches" onClick={onToggleVisible} end={<span className={`switch ${request.visible ? 'switch--on' : ''}`} />} />
       </div>
     </Page>
   );
