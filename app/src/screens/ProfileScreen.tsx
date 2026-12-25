@@ -46,7 +46,7 @@ export function ProfileScreen({
       <StatusBar />
       <section className="screen-content profile-screen">
         <div className="cab-preview">
-          <img src="figma/avatar-1.png" alt="Marie" />
+          <img src="figma/profile-photo.jpg" alt="Marie" />
           <div className="cab-info">
             <h1>Marie, 44</h1>
             <div className="cab-stats">

@@ -694,3 +694,9 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .cab-menu { display: flex; flex-direction: column; margin-top: 20px; }
 .cab-menu button { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 8px; background: transparent; color: var(--forest); font-size: 16px; text-align: left; }
 .cab-menu span { flex: 1; }
+/* Info panel across the full photo, flush with its bottom */
+.cab-preview { height: 360px; }
+.cab-preview > img { object-position: top; }
+.cab-info { left: 0; right: 0; bottom: 0; border-radius: 0; padding: 14px 20px; }
+/* The settings list sits on its own white card, like the cards above */
+.cab-menu { flex: 0 0 auto; margin-top: 4px; margin-bottom: 14px; padding: 8px 12px; border-radius: 20px; background: var(--white); }
