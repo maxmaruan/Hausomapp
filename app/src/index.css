@@ -655,3 +655,16 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .cab-card .cab-new { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 18px; border-radius: 14px; background: var(--white); font-size: 16px; }
 .cab-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cab-card .cab-tiles button { display: flex; flex-direction: column; gap: 14px; padding: 14px; border-radius: 14px; background: var(--mint); font-size: 16px; }
+/* Seeker card: full width, as in the reference layout */
+.match-card--person .mc-photo { border-bottom: 3px solid var(--white); border-radius: 7px 7px 20px 20px; height: 183px; }
+.match-card--person .mc-body { padding-top: 8px; gap: 21px; }
+.match-card--person .mc-head { padding: 0 8px; gap: 16px; }
+.match-card--person .mc-main { gap: 16px; padding: 0 2px; }
+.match-card--person .mc-footer { padding-left: 14px; }
+.feed-list { gap: 20px; }
+.match-card .tag { line-height: 15px; }
+.match-card--person .mc-offer { line-height: 15px; }
+.match-card--person .mc-identity p { line-height: 15px; }
+.match-card--person .mc-photo { height: 177px; }
+.match-card--person .mc-main { gap: 12px; }
+.match-card--person .mc-body { padding-top: 7px; }

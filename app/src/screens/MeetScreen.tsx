@@ -56,7 +56,7 @@ export function MeetScreen({
           </div>
         </header>
         <div className="chip-row">
-          {['Matching your request', 'Top Landlords', 'In your Hood'].map((chip, index) => (
+          {['Matching your request', activeFilter === 'landlord' ? 'Top Landlords' : 'Similar life style', 'In your Hood'].map((chip, index) => (
             <button className={index === 0 ? 'chip chip--selected' : 'chip'} key={chip}>
               {chip}
             </button>

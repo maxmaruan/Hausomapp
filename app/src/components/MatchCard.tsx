@@ -43,8 +43,9 @@ export function MatchCard({
             </div>
             <div className="mc-offer">
               <p>
-                {match.kind === 'landlord' ? 'Offering flat in ' : 'Looking for a flat in '}
-                {match.location}
+                {match.kind === 'roommate'
+                  ? 'Looking for a roommate'
+                  : `${match.kind === 'landlord' ? 'Offering flat in' : 'Looking for a flat in'} ${match.location}`}
               </p>
               <p>{match.dates}</p>
             </div>
