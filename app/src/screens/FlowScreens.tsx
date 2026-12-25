@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Ban, Bell, BadgeCheck, Briefcase, CalendarDays, Check, FileText, Flag, Heart, ImagePlus, Phone,
+  Ban, BadgeCheck, Briefcase, CalendarDays, Check, FileText, Flag, Heart, ImagePlus, Phone,
   ShieldAlert, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { ActionBar, Hero, Page, Row } from '../components/Page';
@@ -15,36 +15,6 @@ const Chips = ({ options, value, onToggle }: { options: string[]; value: string[
   </div>
 );
 const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-
-export function Notifications({ onBack, onIncoming, onMatched }: { onBack: Go; onIncoming: Go; onMatched: Go }) {
-  return (
-    <Page title="Notifications" onBack={onBack}>
-      <div className="rows">
-        <Row icon={Bell} title="Jaimy would like to meet" sub="Just now" onClick={onIncoming} />
-        <Row icon={Check} title="Jaimy accepted your request" sub="Yesterday" onClick={onMatched} />
-        <Row icon={Heart} title="New match: 84%" sub="Yesterday" onClick={onBack} />
-        <Row icon={ShieldCheck} title="Verification complete" sub="Mon" onClick={onBack} />
-      </div>
-    </Page>
-  );
-}
-
-export function Filters({ onBack }: { onBack: Go }) {
-  const [place, setPlace] = useState(['A room']);
-  const [area, setArea] = useState(['Kreuzberg', 'Neukölln']);
-  const [verified, setVerified] = useState(true);
-  return (
-    <Page title="Filters" back="Meet" onBack={onBack} bar={<ActionBar label="Show matches" onClick={onBack} />}>
-      <p className="pg-label">Place</p>
-      <Chips options={['A room', 'Whole apartment', 'Roommate']} value={place} onToggle={(v) => setPlace([v])} />
-      <p className="pg-label">Area</p>
-      <Chips options={['Kreuzberg', 'Neukölln', 'Mitte', 'Wedding']} value={area} onToggle={(v) => setArea(flip(area, v))} />
-      <p className="pg-label">Trust</p>
-      <Row icon={BadgeCheck} title="Verified only" onClick={() => setVerified(!verified)}
-        end={<span className={`switch ${verified ? 'switch--on' : ''}`} />} />
-    </Page>
-  );
-}
 
 export function RequestSent({ name, onMeet, onChat }: { name: string; onMeet: Go; onChat: Go }) {
   return (
@@ -248,5 +218,34 @@ export function MyPlace({ onBack }: { onBack: Go }) {
         <Row icon={Heart} title="Visible to matches" onClick={() => setVisible(!visible)} end={<span className={`switch ${visible ? 'switch--on' : ''}`} />} />
       </div>
     </Page>
+  );
+}
+
+export function Scanning({ onDone }: { onDone: Go }) {
+  useEffect(() => {
+    const timer = window.setTimeout(onDone, 1800);
+    return () => window.clearTimeout(timer);
+  }, [onDone]);
+  return (
+    <Hero title="Hold still." text="Keep your face inside the oval." image="figma/verify-portrait.png">
+      <p><strong>Scanning</strong><br />This takes a few seconds.</p>
+    </Hero>
+  );
+}
+
+export function Welcome({ onRequest }: { onRequest: Go }) {
+  return (
+    <Hero title="Welcome to the community" text="Create your first request to find the best match."
+      bar={<ActionBar label="Create request" onClick={onRequest} />} />
+  );
+}
+
+export function IdDocument({ onBack, onPhoto }: { onBack: Go; onPhoto: Go }) {
+  return (
+    <Hero title="Show your ID." text="Passport, ID card or residence permit."
+      bar={<ActionBar link="Back" onLink={onBack} label="Take photo" onClick={onPhoto} />}>
+      <div className="id-frame" />
+      <p><strong>Photo of your document</strong><br />All four corners visible, no glare.</p>
+    </Hero>
   );
 }

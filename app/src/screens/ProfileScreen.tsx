@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, Bell, ChevronRight, CreditCard, HelpCircle, House, LogOut, MapPin, Settings, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
+import { BadgeCheck, ChevronRight, CreditCard, HelpCircle, House, LogOut, MapPin, Settings, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -13,7 +13,7 @@ export function ProfileScreen({
   onNavigate: (tab: NavTab) => void;
   onOpenProfileSetup: () => void;
   onOpenRequest: () => void;
-  onOpen: (screen: 'myPlace' | 'verification' | 'notifications' | 'subscription') => void;
+  onOpen: (screen: 'myPlace' | 'verification' | 'subscription') => void;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -78,7 +78,6 @@ export function ProfileScreen({
           {([
             ['myPlace', House, 'My place', 'Photos, details and visibility'],
             ['verification', ShieldCheck, 'Trust & verification', 'Identity, work and social profile'],
-            ['notifications', Bell, 'Notifications', 'Requests and replies'],
           ] as const).map(([id, Icon, title, sub]) => (
             <button className="profile-action-card" key={id} onClick={() => onOpen(id)}>
               <span className="profile-action-icon"><Icon size={22} /></span>

@@ -26,10 +26,12 @@ export function RequestWizardScreen({
   request,
   setRequest,
   onExit,
+  onSubmit,
 }: {
   request: RequestData;
   setRequest: (updater: (prev: RequestData) => RequestData) => void;
   onExit: () => void;
+  onSubmit: () => void;
 }) {
   const [step, setStep] = useState(0);
   const [tab, setTab] = useState<'edit' | 'preview'>('edit');
@@ -285,7 +287,7 @@ export function RequestWizardScreen({
         label="Find my matches"
         onClick={() => {
           setRequest((prev) => ({ ...prev, submitted: true }));
-          onExit();
+          onSubmit();
         }}
       />
     </main>

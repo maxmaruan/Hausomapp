@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MatchKind, NavTab, ProfileData, RequestData, Screen } from './types';
 import { getMatch } from './data/matches';
 import { chatThreads as initialChatThreads } from './data/chats';
@@ -7,7 +7,6 @@ import { IntroCarousel } from './screens/IntroCarousel';
 import { LoginScreen } from './screens/LoginScreen';
 import { NameScreen } from './screens/NameScreen';
 import { PhotoScreen } from './screens/PhotoScreen';
-import { RoleScreen } from './screens/RoleScreen';
 import { VerifyScreen } from './screens/VerifyScreen';
 import { MeetScreen } from './screens/MeetScreen';
 import { DetailScreen } from './screens/DetailScreen';
@@ -19,8 +18,8 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { ProfileSetupScreen } from './screens/ProfileSetupScreen';
 import { RequestWizardScreen } from './screens/RequestWizardScreen';
 import {
-  Checked, Documents, Filters, Incoming, Matched, MyPlace, Notifications, Report, RequestSent, SharePhone,
-  Subscription, Verification, Viewing,
+  Checked, Documents, IdDocument, Incoming, Matched, MyPlace, Report, RequestSent, Scanning, SharePhone,
+  Subscription, Verification, Viewing, Welcome,
 } from './screens/FlowScreens';
 
 const initialProfile: ProfileData = {
@@ -47,7 +46,8 @@ const initialRequest: RequestData = {
 function App() {
   const [screen, setScreen] = useState<Screen>('splash');
   const [activeTab, setActiveTab] = useState<NavTab>('meet');
-  const [selectedRole, setSelectedRole] = useState(0);
+  const [onboarding, setOnboarding] = useState(false);
+  const [guide, setGuide] = useState(false);
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState(false);
   const [activeFilter, setActiveFilter] = useState<MatchKind>('landlord');
@@ -94,12 +94,17 @@ function App() {
     setScreen('detail');
   };
 
-  const [returnTo, setReturnTo] = useState<Screen>('meet');
-  const open = (next: Screen) => {
-    setReturnTo(screen);
-    setScreen(next);
+  // end of sign up: land on Meet and show the tooltips once
+  const enterApp = () => {
+    setOnboarding(false);
+    setGuide(true);
+    setActiveTab('meet');
+    setScreen('meet');
   };
-  const goBack = () => setScreen(returnTo === screen ? 'meet' : returnTo);
+  const scanned = useCallback(() => {
+    setOnboarding(true);
+    setScreen('welcome');
+  }, []);
 
   const sendRequest = () => setScreen('requestSent');
   const toChats = () => {
@@ -131,27 +136,26 @@ function App() {
   if (screen === 'intro') return <IntroCarousel onDone={() => setScreen('login')} />;
   if (screen === 'login') return <LoginScreen onContinue={() => setScreen('setupName')} onCancel={() => setScreen('intro')} />;
   if (screen === 'setupName') return <NameScreen onContinue={() => setScreen('setupPhoto')} />;
-  if (screen === 'setupPhoto') return <PhotoScreen onContinue={() => setScreen('role')} />;
-  if (screen === 'role')
-    return <RoleScreen selectedRole={selectedRole} setSelectedRole={setSelectedRole} onContinue={() => setScreen('verify')} />;
-  if (screen === 'verify') return <VerifyScreen onContinue={() => setScreen('checking')} />;
+  if (screen === 'setupPhoto') return <PhotoScreen onContinue={() => setScreen('verify')} />;
+  if (screen === 'verify') return <VerifyScreen onContinue={() => setScreen('scanning')} />;
+  if (screen === 'scanning') return <Scanning onDone={scanned} />;
+  if (screen === 'welcome') return <Welcome onRequest={() => setScreen('myRequest')} />;
+  if (screen === 'idDocument') return <IdDocument onBack={() => setScreen('verification')} onPhoto={() => setScreen('checking')} />;
   if (screen === 'checking') return <Checked verified={false} onNext={() => setScreen('verified')} />;
-  if (screen === 'verified') return <Checked verified onNext={() => setScreen('meet')} />;
+  if (screen === 'verified') return <Checked verified onNext={() => setScreen('verification')} />;
 
   const threadName = getMatch(chatThreads.find((t) => t.id === selectedThreadId)?.matchId ?? '')?.name ?? 'Marie';
   const toThread = () => setScreen(selectedThreadId ? 'chatDetail' : 'chatList');
-  if (screen === 'notifications') return <Notifications onBack={goBack} onIncoming={() => setScreen('incoming')} onMatched={() => setScreen('matched')} />;
-  if (screen === 'filters') return <Filters onBack={() => setScreen('meet')} />;
   if (screen === 'requestSent')
     return <RequestSent name={getMatch(selectedMatchId ?? '')?.name ?? 'Marie'} onMeet={() => navigateTab('meet')} onChat={toChats} />;
-  if (screen === 'incoming') return <Incoming onBack={() => setScreen('notifications')} onAccept={() => setScreen('matched')} />;
+  if (screen === 'incoming') return <Incoming onBack={() => navigateTab('meet')} onAccept={() => setScreen('matched')} />;
   if (screen === 'matched') return <Matched onMessage={toChats} onLater={() => navigateTab('meet')} />;
   if (screen === 'viewing') return <Viewing onBack={toThread} />;
   if (screen === 'sharePhone') return <SharePhone name={threadName} onBack={toThread} />;
   if (screen === 'documents') return <Documents name={threadName} onBack={toThread} />;
   if (screen === 'report') return <Report onBack={toThread} />;
   if (screen === 'subscription') return <Subscription onBack={() => setScreen('profile')} />;
-  if (screen === 'verification') return <Verification onBack={() => setScreen('profile')} onIdentity={() => setScreen('verify')} />;
+  if (screen === 'verification') return <Verification onBack={() => setScreen('profile')} onIdentity={() => setScreen('idDocument')} />;
   if (screen === 'myPlace') return <MyPlace onBack={() => setScreen('profile')} />;
 
   if (screen === 'detail' && selectedMatchId) {
@@ -200,13 +204,20 @@ function App() {
   }
 
   if (screen === 'profile')
-    return <ProfileScreen onNavigate={navigateTab} onOpenProfileSetup={() => setScreen('myProfile')} onOpenRequest={() => setScreen('myRequest')} onOpen={open} />;
+    return <ProfileScreen onNavigate={navigateTab} onOpenProfileSetup={() => setScreen('myProfile')} onOpenRequest={() => setScreen('myRequest')} onOpen={setScreen} />;
 
   if (screen === 'myProfile')
-    return <ProfileSetupScreen profile={profile} setProfile={setProfile} onExit={() => setScreen('profile')} />;
+    return <ProfileSetupScreen profile={profile} setProfile={setProfile} onExit={() => (onboarding ? enterApp() : setScreen('profile'))} />;
 
   if (screen === 'myRequest')
-    return <RequestWizardScreen request={requestData} setRequest={setRequestData} onExit={() => setScreen('profile')} />;
+    return (
+      <RequestWizardScreen
+        request={requestData}
+        setRequest={setRequestData}
+        onExit={() => (onboarding ? enterApp() : setScreen('profile'))}
+        onSubmit={() => setScreen(onboarding ? 'myProfile' : 'profile')}
+      />
+    );
 
   return (
     <MeetScreen
@@ -217,8 +228,8 @@ function App() {
       onToggleLike={toggleLike}
       onOpenMatch={openMatch}
       onNavigate={navigateTab}
-      onFilters={() => setScreen('filters')}
-      onNotifications={() => open('notifications')}
+      guide={guide}
+      onGuideDone={() => setGuide(false)}
     />
   );
 }

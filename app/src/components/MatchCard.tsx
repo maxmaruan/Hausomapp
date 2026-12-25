@@ -3,13 +3,11 @@ import { MatchTags } from './MatchTags';
 
 export function MatchCard({
   match,
-  highlighted = false,
   liked,
   onLike,
   onOpen,
 }: {
   match: Match;
-  highlighted?: boolean;
   liked: boolean;
   onLike: () => void;
   onOpen: () => void;
@@ -55,8 +53,8 @@ export function MatchCard({
         </div>
 
         <div className="mc-footer">
-          <strong className={`match-score ${highlighted ? 'match-score--highlight' : ''}`}>
-            <img src={highlighted ? 'figma/icons/fire.svg' : 'figma/icons/fire-dark.svg'} alt="" width={24} height={24} />
+          <strong className="match-score">
+            <img src="figma/icons/fire-dark.svg" alt="" width={24} height={24} />
             {match.matchScore}% Match
           </strong>
           <button className="mc-details" onClick={onOpen}>
