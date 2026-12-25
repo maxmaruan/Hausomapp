@@ -54,6 +54,8 @@ function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('meet');
   // step of the first-visit tour, null when it is not running
   const [tourStep, setTourStep] = useState<number | null>(null);
+  // the first-request popup over the cabinet, shown once when the tour ends
+  const [askRequest, setAskRequest] = useState(false);
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState(false);
   const [activeFilter, setActiveFilter] = useState<MatchKind>('landlord');
@@ -113,6 +115,7 @@ function App() {
   };
   const endTour = () => {
     setTourStep(null);
+    setAskRequest(requests.length === 0);
     navigateTab('profile');
   };
   const scanned = useCallback(() => {
@@ -268,6 +271,8 @@ function App() {
         onNewRequest={() => editRequest(requests.length)}
         onOpen={setScreen}
         hasBio={!!profile.bio.trim()}
+        askRequest={askRequest}
+        onCloseAsk={() => setAskRequest(false)}
       />
     );
 
@@ -281,7 +286,6 @@ function App() {
         setRequest={setDraft}
         onExit={() => setScreen('profile')}
         onSubmit={saveRequest}
-        first={requests.length === 0}
       />
     );
 

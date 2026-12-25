@@ -27,17 +27,14 @@ export function RequestWizardScreen({
   setRequest,
   onExit,
   onSubmit,
-  first,
 }: {
   request: RequestData;
   setRequest: (updater: (prev: RequestData) => RequestData) => void;
   onExit: () => void;
   onSubmit: () => void;
-  first: boolean;
 }) {
-  // the intro explains why, so only the very first request shows it
-  const start = first ? 0 : 1;
-  const [step, setStep] = useState(start);
+  // step 0 was an intro; the questions start at 1
+  const [step, setStep] = useState(1);
   const [tab, setTab] = useState<'edit' | 'preview'>('edit');
 
   const toggleLifestyle = (id: string) =>
@@ -52,30 +49,11 @@ export function RequestWizardScreen({
       mustHaves: prev.mustHaves.includes(id) ? prev.mustHaves.filter((t) => t !== id) : [...prev.mustHaves, id],
     }));
 
-  const back = () => (step === start ? onExit() : setStep((s) => s - 1));
+  const back = () => (step === 1 ? onExit() : setStep((s) => s - 1));
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1));
   const hasPlace = request.lookingFor === 'entire-home';
   const toggleFeature = (f: string) =>
     setRequest((prev) => ({ ...prev, features: prev.features.includes(f) ? prev.features.filter((x) => x !== f) : [...prev.features, f] }));
-
-  if (step === 0) {
-    return (
-      <WizardShell step={0} totalSteps={TOTAL_STEPS} onBack={onExit} bare footer={<>
-          <button className="primary-button" onClick={() => setStep(1)}>Start</button>
-        </>}>
-        <div className="wizard-intro">
-          <span className="wizard-intro-icon">
-            <Sparkles size={26} />
-          </span>
-          <p className="eyebrow">YOUR REQUEST</p>
-          <h1>A few questions, then we do the matching</h1>
-          <p className="wizard-intro-copy">
-            The more specific you are, the better your matches — this is exactly what the matching score is built on.
-          </p>
-        </div>
-      </WizardShell>
-    );
-  }
 
   if (step === 1) {
     return (

@@ -22,6 +22,8 @@ export function ProfileScreen({
   onNewRequest,
   onOpen,
   hasBio,
+  askRequest,
+  onCloseAsk,
 }: {
   onNavigate: (tab: NavTab) => void;
   onOpenProfileSetup: (step: number) => void;
@@ -32,6 +34,8 @@ export function ProfileScreen({
   onNewRequest: () => void;
   onOpen: (screen: 'verification' | 'subscription' | 'editProfile') => void;
   hasBio: boolean;
+  askRequest: boolean;
+  onCloseAsk: () => void;
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
@@ -118,6 +122,27 @@ export function ProfileScreen({
           </div>
         </div>
       </section>
+
+      {askRequest && (
+        <div className="ask" role="dialog" aria-modal="true" aria-label="Create your first request">
+          <div className="vf-card">
+            <div className="vf-head">
+              <h1 className="ob-h1">Create your first request.</h1>
+              <p>Say where you want to live, when and your budget. We match you by it — without it we can only guess.</p>
+            </div>
+            <div className="vf-portrait">
+              <img src="mascot-home.png" alt="" />
+            </div>
+            <button className="vf-start ask-start" onClick={() => {
+              onCloseAsk();
+              onNewRequest();
+            }}>
+              Create request
+            </button>
+            <button className="ask-skip" onClick={onCloseAsk}>Skip for now</button>
+          </div>
+        </div>
+      )}
 
       {settingsOpen && (
         <>

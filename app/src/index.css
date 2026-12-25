@@ -677,3 +677,9 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .req-tile .req-tile-edit { position: absolute; top: 8px; right: 8px; padding: 8px; }
 .cab-card--requests .big-tiles .req-add { align-items: center; justify-content: center; text-align: center; background: var(--white); }
 .cab-empty { display: flex; flex: 0 0 96px; height: 96px; align-items: center; justify-content: center; border-radius: 12px; background: var(--white); color: var(--forest); }
+/* First-request popup: the Face ID card over a dimmed cabinet */
+.ask { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,.55); }
+.ask .vf-card { max-height: 100%; overflow-y: auto; gap: 16px; }
+.ask .vf-portrait { width: 180px; height: 180px; flex: 0 0 auto; }
+.ask .ask-start { width: 100%; flex: 0 0 auto; margin-top: 0; }
+.ask-skip { background: transparent; color: var(--forest); text-decoration: underline; font-size: 14px; padding: 4px; }
