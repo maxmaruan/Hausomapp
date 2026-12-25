@@ -635,3 +635,17 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .chat-sheet-head button { display: flex; align-items: center; gap: 6px; padding: 8px 0; }
 .chat-sheet-item { display: flex; align-items: center; gap: 14px; padding: 15px 0; text-align: left; }
 .chat-sheet-divider { height: 1px; background: var(--mint); }
+/* Profile: two stats and the request picker */
+.profile-stats { grid-template-columns: 1fr 1fr; }
+.request-picker { display: flex; flex-direction: column; padding: 6px 16px; border-radius: 20px; background: var(--white); color: var(--forest); }
+.request-picker button { background: transparent; color: var(--forest); text-align: left; }
+.request-picker-head { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.request-picker-head .profile-action-text, .request-picker-select .profile-action-text { flex: 1; }
+.request-picker-head[aria-expanded="true"] { border-bottom: 1px solid var(--mint); }
+.request-picker-head[aria-expanded="true"] svg { transform: rotate(180deg); }
+.request-picker-row { display: flex; align-items: center; }
+.request-picker-select { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.request-picker-radio { width: 20px; height: 20px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid var(--forest); }
+.request-picker-select[aria-checked="true"] .request-picker-radio { border-width: 6px; }
+.request-picker-edit { padding: 8px; }
+.request-picker-new { display: flex; align-items: center; gap: 12px; padding: 14px 0; font-weight: 700; font-size: 14px; }

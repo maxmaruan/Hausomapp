@@ -27,11 +27,13 @@ export function RequestWizardScreen({
   setRequest,
   onExit,
   onSubmit,
+  required,
 }: {
   request: RequestData;
   setRequest: (updater: (prev: RequestData) => RequestData) => void;
   onExit: () => void;
   onSubmit: () => void;
+  required: boolean;
 }) {
   const [step, setStep] = useState(0);
   const [tab, setTab] = useState<'edit' | 'preview'>('edit');
@@ -58,7 +60,7 @@ export function RequestWizardScreen({
     return (
       <WizardShell step={0} totalSteps={TOTAL_STEPS} onBack={onExit} bare footer={<>
           <button className="primary-button" onClick={() => setStep(1)}>Start</button>
-          <button className="wizard-skip" onClick={onExit}>Maybe later</button>
+          {!required && <button className="wizard-skip" onClick={onExit}>Cancel</button>}
         </>}>
         <div className="wizard-intro">
           <span className="wizard-intro-icon">
@@ -167,10 +169,7 @@ export function RequestWizardScreen({
           <div className="pg-chips">{request.features.map((f) => <span className="pg-tag" key={f}>{f}</span>)}</div>
         </section>
         <ActionBar link="Back" onLink={() => setStep(3)} label="Find my matches"
-          onClick={() => {
-            setRequest((prev) => ({ ...prev, submitted: true }));
-            onSubmit();
-          }} />
+          onClick={onSubmit} />
       </main>
     );
   }
@@ -350,10 +349,7 @@ export function RequestWizardScreen({
         link="Back"
         onLink={back}
         label="Find my matches"
-        onClick={() => {
-          setRequest((prev) => ({ ...prev, submitted: true }));
-          onSubmit();
-        }}
+        onClick={onSubmit}
       />
     </main>
   );

@@ -1,22 +1,37 @@
 import { useState } from 'react';
-import { BadgeCheck, ChevronRight, CreditCard, HelpCircle, LogOut, MapPin, Settings, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
-import { NavTab } from '../types';
+import { BadgeCheck, ChevronDown, ChevronRight, CreditCard, HelpCircle, LogOut, MapPin, Pencil, Plus, Settings, ShieldCheck, UserRound } from 'lucide-react';
+import { NavTab, RequestData } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
+
+const summary = (r: RequestData) =>
+  r.lookingFor === 'entire-home'
+    ? { title: `My flat in ${r.location}`, sub: `People for my place · ${r.placePrice} € / month` }
+    : {
+        title: `${r.lookingFor === 'room' ? 'Room' : 'Apartment'} in ${r.location}`,
+        sub: `${r.moveInDate || 'Flexible move-in'} · ${r.budgetMin}–${r.budgetMax} € / month`,
+      };
 
 export function ProfileScreen({
   onNavigate,
   onOpenProfileSetup,
-  onOpenRequest,
+  requests,
+  activeRequest,
+  onSelectRequest,
+  onEditRequest,
+  onNewRequest,
   onOpen,
-  hasRequest,
 }: {
   onNavigate: (tab: NavTab) => void;
   onOpenProfileSetup: () => void;
-  onOpenRequest: () => void;
+  requests: RequestData[];
+  activeRequest: number;
+  onSelectRequest: (index: number) => void;
+  onEditRequest: (index: number) => void;
+  onNewRequest: () => void;
   onOpen: (screen: 'verification' | 'subscription') => void;
-  hasRequest: boolean;
 }) {
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -41,30 +56,49 @@ export function ProfileScreen({
 
         <div className="profile-stats">
           <div className="profile-stat">
-            <strong>90%</strong>
-            <span>Match rate</span>
-          </div>
-          <div className="profile-stat">
             <strong>4.9</strong>
-            <span>Trust score</span>
+            <span>Trust rate</span>
           </div>
           <div className="profile-stat">
-            <strong>12</strong>
-            <span>Saved homes</span>
+            <strong>2 h</strong>
+            <span>Response rate</span>
           </div>
         </div>
 
         <div className="profile-actions">
-          <button className="profile-action-card profile-action-card--primary" onClick={onOpenRequest}>
-            <span className="profile-action-icon">
-              <Sparkles size={22} />
-            </span>
-            <span className="profile-action-text">
-              <strong>{hasRequest ? 'My request' : 'Create request'}</strong>
-              <small>{hasRequest ? 'Details, photos and visibility' : 'Tell us what you’re looking for — matching starts here'}</small>
-            </span>
-            <ChevronRight size={20} />
-          </button>
+          <div className="request-picker">
+            <button className="request-picker-head" aria-expanded={pickerOpen} onClick={() => setPickerOpen(!pickerOpen)}>
+              <span className="profile-action-text">
+                <small>Searching with</small>
+                <strong>{requests[activeRequest] ? summary(requests[activeRequest]).title : 'New request'}</strong>
+              </span>
+              <ChevronDown size={20} />
+            </button>
+            {pickerOpen && (
+              <>
+                {requests.map((request, index) => (
+                  <div className="request-picker-row" key={index}>
+                    <button className="request-picker-select" role="radio" aria-checked={index === activeRequest} onClick={() => {
+                      onSelectRequest(index);
+                      setPickerOpen(false);
+                    }}>
+                      <span className="request-picker-radio" />
+                      <span className="profile-action-text">
+                        <strong>{summary(request).title}</strong>
+                        <small>{summary(request).sub}</small>
+                      </span>
+                    </button>
+                    <button className="request-picker-edit" aria-label={`Edit ${summary(request).title}`} onClick={() => onEditRequest(index)}>
+                      <Pencil size={18} />
+                    </button>
+                  </div>
+                ))}
+                <button className="request-picker-new" onClick={onNewRequest}>
+                  <Plus size={20} /> New request
+                </button>
+              </>
+            )}
+          </div>
 
           <button className="profile-action-card" onClick={onOpenProfileSetup}>
             <span className="profile-action-icon">

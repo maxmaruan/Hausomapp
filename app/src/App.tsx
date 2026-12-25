@@ -61,7 +61,12 @@ function App() {
   const [chatThreads, setChatThreads] = useState(initialChatThreads);
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const [profile, setProfile] = useState<ProfileData>(initialProfile);
-  const [requestData, setRequestData] = useState<RequestData>(initialRequest);
+  const [requests, setRequests] = useState<RequestData[]>([]);
+  const [activeRequest, setActiveRequest] = useState(0);
+  // the request open in the wizard; editing is its index, requests.length for a new one
+  const [draft, setDraft] = useState<RequestData>(initialRequest);
+  const [editing, setEditing] = useState(0);
+  const [shown, setShown] = useState(0);
 
   useEffect(() => {
     if (screen !== 'splash') return;
@@ -111,6 +116,23 @@ function App() {
     setScreen('welcome');
   }, []);
 
+  const selectRequest = (index: number, list = requests) => {
+    setActiveRequest(index);
+    setActiveFilter(list[index]?.lookingFor === 'entire-home' ? 'tenant' : 'landlord');
+  };
+  const editRequest = (index: number) => {
+    setDraft(requests[index] ?? initialRequest);
+    setEditing(index);
+    setScreen('myRequest');
+  };
+  const saveRequest = () => {
+    const list = [...requests];
+    list[editing] = { ...draft, submitted: true };
+    setRequests(list);
+    selectRequest(editing, list);
+    setScreen(onboarding ? 'myProfile' : 'profile');
+  };
+
   const sendRequest = () => setScreen('requestSent');
   const toChats = () => {
     setActiveTab('chat');
@@ -144,7 +166,7 @@ function App() {
   if (screen === 'setupPhoto') return <PhotoScreen onContinue={() => setScreen('verify')} />;
   if (screen === 'verify') return <VerifyScreen onContinue={() => setScreen('scanning')} />;
   if (screen === 'scanning') return <Scanning onDone={scanned} />;
-  if (screen === 'welcome') return <Welcome onRequest={() => setScreen('myRequest')} />;
+  if (screen === 'welcome') return <Welcome onRequest={() => editRequest(0)} />;
   if (screen === 'idDocument') return <IdDocument onBack={() => setScreen('verification')} onPhoto={() => setScreen('checking')} />;
   if (screen === 'checking') return <Checked verified={false} onNext={() => setScreen('verified')} />;
   if (screen === 'verified') return <Checked verified onNext={() => setScreen('verification')} />;
@@ -161,14 +183,14 @@ function App() {
   if (screen === 'report') return <Report onBack={toThread} />;
   if (screen === 'subscription') return <Subscription onBack={() => setScreen('profile')} />;
   if (screen === 'verification') return <Verification onBack={() => setScreen('profile')} onIdentity={() => setScreen('idDocument')} />;
-  if (screen === 'requestHome')
+  if (screen === 'requestHome' && requests[shown])
     return (
       <MyRequest
-        request={requestData}
+        request={requests[shown]}
         onBack={() => setScreen('profile')}
-        onEdit={() => setScreen('myRequest')}
+        onEdit={() => editRequest(shown)}
         onRequests={() => setScreen('incoming')}
-        onToggleVisible={() => setRequestData((prev) => ({ ...prev, visible: !prev.visible }))}
+        onToggleVisible={() => setRequests((prev) => prev.map((r, i) => (i === shown ? { ...r, visible: !r.visible } : r)))}
       />
     );
 
@@ -203,7 +225,7 @@ function App() {
         onToggleLike={toggleLike}
         onOpenMatch={openMatch}
         onNavigate={navigateTab}
-        onImprove={() => setScreen('myRequest')}
+        onImprove={() => editRequest(activeRequest)}
       />
     );
 
@@ -221,8 +243,21 @@ function App() {
   }
 
   if (screen === 'profile')
-    return <ProfileScreen onNavigate={navigateTab} onOpenProfileSetup={() => setScreen('myProfile')} onOpenRequest={() => setScreen(requestData.submitted ? 'requestHome' : 'myRequest')}
-      hasRequest={requestData.submitted} onOpen={setScreen} />;
+    return (
+      <ProfileScreen
+        onNavigate={navigateTab}
+        onOpenProfileSetup={() => setScreen('myProfile')}
+        requests={requests}
+        activeRequest={activeRequest}
+        onSelectRequest={selectRequest}
+        onEditRequest={(index) => {
+          setShown(index);
+          setScreen('requestHome');
+        }}
+        onNewRequest={() => editRequest(requests.length)}
+        onOpen={setScreen}
+      />
+    );
 
   if (screen === 'myProfile')
     return <ProfileSetupScreen profile={profile} setProfile={setProfile} onExit={() => (onboarding ? enterApp() : setScreen('profile'))} />;
@@ -230,10 +265,11 @@ function App() {
   if (screen === 'myRequest')
     return (
       <RequestWizardScreen
-        request={requestData}
-        setRequest={setRequestData}
-        onExit={() => (onboarding ? enterApp() : setScreen('profile'))}
-        onSubmit={() => setScreen(onboarding ? 'myProfile' : 'profile')}
+        request={draft}
+        setRequest={setDraft}
+        onExit={() => setScreen(onboarding ? 'welcome' : 'profile')}
+        onSubmit={saveRequest}
+        required={onboarding}
       />
     );
 
