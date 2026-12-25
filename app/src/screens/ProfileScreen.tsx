@@ -64,7 +64,7 @@ export function ProfileScreen({
                 <strong>{requests[activeRequest] ? summary(requests[activeRequest]).title : 'Create your request'}</strong>
                 <small>{requests.length ? 'Searching with' : 'We match you by it'}</small>
               </span>
-              {requests.length ? <ChevronDown size={28} /> : <Plus size={28} />}
+              <span className="cab-action">{requests.length ? <ChevronDown size={28} /> : <Plus size={28} />}</span>
             </button>
             {pickerOpen && (
               <>
@@ -100,7 +100,7 @@ export function ProfileScreen({
                 <strong>Work on my profile</strong>
                 <small>{hasBio ? '2 minutes to stand out' : 'People read it before they say yes'}</small>
               </span>
-              <ChevronDown size={28} />
+              <span className="cab-action"><ChevronDown size={28} /></span>
             </button>
             {workOpen && (
               <div className="big-tiles">

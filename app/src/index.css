@@ -701,11 +701,14 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .cab-menu { flex: 0 0 auto; margin-top: 4px; margin-bottom: 14px; padding: 8px 12px; border-radius: 20px; background: var(--white); }
 /* Cabinet card head: square icon tile, title on top, caption under it, all from the icon's top edge */
 .cab-head { align-items: center; min-height: 104px; }
-.cab-head > span:not(.cab-icon) { min-height: 72px; }
-.cab-head > span.cab-icon { flex: 0 0 72px; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 16px; background: var(--white); color: var(--forest); }
-.cab-card--requests .cab-head > span.cab-icon { background: var(--mint); }
+.cab-head > span:not(.cab-icon):not(.cab-action) { min-height: 56px; }
+.cab-head > .cab-action { flex-direction: row; }
+.cab-head > span.cab-icon { flex: 0 0 56px; width: 56px; height: 56px; display: grid; place-items: center; }
+.cab-card--requests .cab-icon { color: var(--white); }
 .cab-head small { line-height: 18px; }
-.cab-head > svg { align-self: center; }
+.cab-action { flex: 0 0 56px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; background: var(--white); color: var(--forest); }
+.cab-card--requests .cab-action { background: var(--mint); }
+.cab-head[aria-expanded="true"] .cab-action > svg { transform: rotate(180deg); }
 /* Onboarding positions taken from the Figma frames (390x844); --u shrinks only the gaps on shorter screens */
 .stage--mint.ob-fig:not(.ob-wizard) { --u: min(1px, 0.11848dvh); height: 100vh; height: 100dvh; padding: calc(63 * var(--u)) 24px 0; }
 .ob-fig .ob-tile { margin-bottom: calc(68 * var(--u)); }
