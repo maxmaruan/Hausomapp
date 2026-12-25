@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, Smile, UserRound } from 'lucide-react';
+import { ChevronDown, ChevronRight, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, Smile, UserRound } from 'lucide-react';
 import { NavTab, RequestData } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -40,7 +40,6 @@ export function ProfileScreen({
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <main className="app-shell app-shell--with-nav app-shell--mint">
@@ -48,9 +47,6 @@ export function ProfileScreen({
       <section className="screen-content profile-screen">
         <div className="cab-preview">
           <img src="figma/avatar-1.png" alt="Marie" />
-          <button className="cab-settings" onClick={() => setSettingsOpen(true)} aria-label="Settings">
-            <Settings size={26} strokeWidth={1.6} />
-          </button>
           <div className="cab-info">
             <h1>Marie, 44</h1>
             <div className="cab-stats">
@@ -122,6 +118,22 @@ export function ProfileScreen({
             )}
           </div>
         </div>
+
+        <nav className="cab-menu" aria-label="Settings">
+          {([
+            [Pencil, 'Edit profile', () => onOpen('editProfile')],
+            [Settings, 'Settings', undefined],
+            [CreditCard, 'Subscription', () => onOpen('subscription')],
+            [HelpCircle, 'Help & support', undefined],
+            [LogOut, 'Log out', undefined],
+          ] as const).map(([Icon, title, go]) => (
+            <button key={title} onClick={go}>
+              <Icon size={24} strokeWidth={1.6} />
+              <span>{title}</span>
+              <ChevronRight size={22} strokeWidth={1.6} />
+            </button>
+          ))}
+        </nav>
       </section>
 
       {askRequest && (
@@ -143,30 +155,6 @@ export function ProfileScreen({
             <button className="ask-skip" onClick={onCloseAsk}>Skip for now</button>
           </div>
         </div>
-      )}
-
-      {settingsOpen && (
-        <>
-          <button className="settings-overlay" onClick={() => setSettingsOpen(false)} aria-label="Close settings" />
-          <div className="settings-sheet">
-            <button className="settings-sheet-item" onClick={() => onOpen('editProfile')}>
-              <UserRound size={16} /> Edit profile
-            </button>
-            <button className="settings-sheet-item">
-              <Settings size={16} /> Settings
-            </button>
-            <button className="settings-sheet-item" onClick={() => onOpen('subscription')}>
-              <CreditCard size={16} /> Subscription
-            </button>
-            <button className="settings-sheet-item">
-              <HelpCircle size={16} /> Help & support
-            </button>
-            <div className="settings-sheet-divider" />
-            <button className="settings-sheet-item settings-sheet-item--danger">
-              <LogOut size={16} /> Log out
-            </button>
-          </div>
-        </>
       )}
 
       <BottomNav active="profile" onNavigate={onNavigate} />
