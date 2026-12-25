@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, UserRound } from 'lucide-react';
+import { ChevronDown, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, UserRound } from 'lucide-react';
 import { NavTab, RequestData } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -62,12 +62,12 @@ export function ProfileScreen({
         <div className="profile-actions">
           <div className="cab-card cab-card--requests">
             <button className="cab-head" aria-expanded={pickerOpen} onClick={() => (requests.length ? setPickerOpen(!pickerOpen) : onNewRequest())}>
-              {requests.length ? <img src="figma/apartment-1.png" alt="" /> : <span className="cab-empty"><Plus size={44} strokeWidth={1.4} /></span>}
+              <span className="cab-icon"><House size={40} strokeWidth={1.4} /></span>
               <span>
                 <small>{requests.length ? 'Searching with' : 'We match you by it'}</small>
                 <strong>{requests[activeRequest] ? summary(requests[activeRequest]).title : 'Create your request'}</strong>
               </span>
-              {requests.length ? <ChevronDown size={28} /> : <ChevronRight size={28} />}
+              {requests.length ? <ChevronDown size={28} /> : <Plus size={28} />}
             </button>
             {pickerOpen && (
               <>
@@ -98,12 +98,12 @@ export function ProfileScreen({
 
           <div className="cab-card">
             <button className="cab-head" aria-expanded={workOpen} onClick={() => (hasBio ? setWorkOpen(!workOpen) : onOpenProfileSetup(0))}>
-              <img src="figma/mascot-chair.png" alt="" />
+              <span className="cab-icon"><UserRound size={40} strokeWidth={1.4} /></span>
               <span>
                 <small>{hasBio ? '2 minutes to stand out' : 'People read it before they say yes'}</small>
                 <strong>{hasBio ? 'Work on my profile' : 'Fill in your profile'}</strong>
               </span>
-              {hasBio ? <ChevronDown size={28} /> : <ChevronRight size={28} />}
+              {hasBio ? <ChevronDown size={28} /> : <Plus size={28} />}
             </button>
             {workOpen && (
               <div className="big-tiles">
