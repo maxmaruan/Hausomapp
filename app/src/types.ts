@@ -17,7 +17,7 @@ export type Screen =
   | 'profile'
   | 'myProfile'
   | 'myRequest'
-  | 'scanning' | 'welcome' | 'editProfile' | 'requestSent' | 'incoming' | 'matched' | 'viewing' | 'sharePhone'
+  | 'scanning' | 'editProfile' | 'requestSent' | 'incoming' | 'matched' | 'viewing' | 'sharePhone'
   | 'documents' | 'report' | 'subscription' | 'verification' | 'requestHome';
 
 export type NavTab = 'meet' | 'favorite' | 'chat' | 'profile';

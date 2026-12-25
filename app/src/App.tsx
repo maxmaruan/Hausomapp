@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Guide } from './components/Guide';
+import { tour } from './data/tour';
 import { MatchKind, NavTab, ProfileData, RequestData, Screen } from './types';
 import { getMatch } from './data/matches';
 import { chatThreads as initialChatThreads } from './data/chats';
@@ -19,7 +21,7 @@ import { ProfileSetupScreen } from './screens/ProfileSetupScreen';
 import { RequestWizardScreen } from './screens/RequestWizardScreen';
 import {
   Documents, EditProfile, Incoming, Matched, MyRequest, Report, RequestSent, Scanning, SharePhone,
-  Subscription, Verification, Viewing, Welcome,
+  Subscription, Verification, Viewing,
 } from './screens/FlowScreens';
 
 const initialProfile: ProfileData = {
@@ -50,8 +52,8 @@ const initialRequest: RequestData = {
 function App() {
   const [screen, setScreen] = useState<Screen>('splash');
   const [activeTab, setActiveTab] = useState<NavTab>('meet');
-  const [onboarding, setOnboarding] = useState(false);
-  const [guide, setGuide] = useState(false);
+  // step of the first-visit tour, null when it is not running
+  const [tourStep, setTourStep] = useState<number | null>(null);
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState(false);
   const [activeFilter, setActiveFilter] = useState<MatchKind>('landlord');
@@ -104,16 +106,19 @@ function App() {
     setScreen('detail');
   };
 
-  // end of sign up: land on Meet and show the tooltips once
-  const enterApp = () => {
-    setOnboarding(false);
-    setGuide(true);
-    setActiveTab('meet');
-    setScreen('meet');
+  // end of sign up: show the app first, tab by tab, and finish in the cabinet
+  const showStep = (step: number) => {
+    setTourStep(step);
+    navigateTab(tour[step].tab);
+  };
+  const endTour = () => {
+    setTourStep(null);
+    navigateTab('profile');
   };
   const scanned = useCallback(() => {
-    setOnboarding(true);
-    setScreen('welcome');
+    setTourStep(0);
+    setActiveTab('meet');
+    setScreen('meet');
   }, []);
 
   const selectRequest = (index: number, list = requests) => {
@@ -130,7 +135,7 @@ function App() {
     list[editing] = { ...draft, submitted: true };
     setRequests(list);
     selectRequest(editing, list);
-    setScreen(onboarding ? 'myProfile' : 'profile');
+    setScreen('profile');
   };
 
   const sendRequest = () => setScreen('requestSent');
@@ -159,6 +164,7 @@ function App() {
     );
   };
 
+  const view = () => {
   if (screen === 'splash') return <SplashScreen stage={preloaderStage} />;
   if (screen === 'intro') return <IntroCarousel onDone={() => setScreen('login')} />;
   if (screen === 'login') return <LoginScreen onContinue={() => setScreen('setupName')} onCancel={() => setScreen('intro')} />;
@@ -166,7 +172,6 @@ function App() {
   if (screen === 'setupPhoto') return <PhotoScreen onContinue={() => setScreen('verify')} />;
   if (screen === 'verify') return <VerifyScreen onContinue={() => setScreen('scanning')} />;
   if (screen === 'scanning') return <Scanning onDone={scanned} />;
-  if (screen === 'welcome') return <Welcome onRequest={() => editRequest(0)} />;
 
   const threadName = getMatch(chatThreads.find((t) => t.id === selectedThreadId)?.matchId ?? '')?.name ?? 'Marie';
   const toThread = () => setScreen(selectedThreadId ? 'chatDetail' : 'chatList');
@@ -262,20 +267,21 @@ function App() {
         }}
         onNewRequest={() => editRequest(requests.length)}
         onOpen={setScreen}
+        hasBio={!!profile.bio.trim()}
       />
     );
 
   if (screen === 'myProfile')
-    return <ProfileSetupScreen startAt={onboarding ? 0 : setupStep} profile={profile} setProfile={setProfile} onExit={() => (onboarding ? enterApp() : setScreen('profile'))} />;
+    return <ProfileSetupScreen startAt={setupStep} profile={profile} setProfile={setProfile} onExit={() => setScreen('profile')} />;
 
   if (screen === 'myRequest')
     return (
       <RequestWizardScreen
         request={draft}
         setRequest={setDraft}
-        onExit={() => setScreen(onboarding ? 'welcome' : 'profile')}
+        onExit={() => setScreen('profile')}
         onSubmit={saveRequest}
-        required={onboarding}
+        first={requests.length === 0}
       />
     );
 
@@ -288,9 +294,15 @@ function App() {
       onToggleLike={toggleLike}
       onOpenMatch={openMatch}
       onNavigate={navigateTab}
-      guide={guide}
-      onGuideDone={() => setGuide(false)}
     />
+  );
+  };
+
+  return (
+    <>
+      {view()}
+      {tourStep !== null && <Guide key={tourStep} step={tourStep} onNext={() => showStep(tourStep + 1)} onDone={endTour} />}
+    </>
   );
 }
 

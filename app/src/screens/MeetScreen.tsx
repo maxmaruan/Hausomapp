@@ -3,7 +3,6 @@ import { MatchKind, NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { MatchCard } from '../components/MatchCard';
 import { StatusBar } from '../components/StatusBar';
-import { Guide } from '../components/Guide';
 
 const filters: { id: MatchKind; label: string }[] = [
   { id: 'landlord', label: 'Landlord' },
@@ -19,8 +18,6 @@ export function MeetScreen({
   onToggleLike,
   onOpenMatch,
   onNavigate,
-  guide,
-  onGuideDone,
 }: {
   activeFilter: MatchKind;
   setActiveFilter: (filter: MatchKind) => void;
@@ -29,8 +26,6 @@ export function MeetScreen({
   onToggleLike: (id: string) => void;
   onOpenMatch: (id: string) => void;
   onNavigate: (tab: NavTab) => void;
-  guide: boolean;
-  onGuideDone: () => void;
 }) {
   const feed = matches.filter((match) => match.kind === activeFilter);
 
@@ -76,7 +71,6 @@ export function MeetScreen({
         </div>
       </section>
       <BottomNav active={activeTab} onNavigate={onNavigate} />
-      {guide && <Guide onDone={onGuideDone} />}
     </main>
   );
 }

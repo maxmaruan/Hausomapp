@@ -1,25 +1,22 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-
-const steps = [
-  { target: '.match-score', title: 'Your match', text: 'The number shows how close this person is to your request.' },
-  { target: '.mc-fav', title: 'Save for later', text: 'Tap the heart to keep someone in Favorite.' },
-  { target: '.bottom-nav .nav-item:nth-child(3)', title: 'Chat', text: 'Once you both say yes, you talk here. Your number stays private until you share it.' },
-  { target: '.bottom-nav .nav-item:nth-child(4)', title: 'Profile', text: 'Your request and profile live here. Edit them any time.' },
-];
+import { createPortal } from 'react-dom';
+import { tour } from '../data/tour';
 
 type Box = { top: number; left: number; width: number; height: number; below: boolean };
 
-/* First-visit tooltips over the Meet screen. */
-export function Guide({ onDone }: { onDone: () => void }) {
-  const [step, setStep] = useState(0);
+/* First-visit tour across the tabs. Mounted over the current screen, one instance per step. */
+export function Guide({ step, onNext, onDone }: { step: number; onNext: () => void; onDone: () => void }) {
   const [box, setBox] = useState<Box | null>(null);
+  const [host, setHost] = useState<Element | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const last = step === steps.length - 1;
+  const last = step === tour.length - 1;
+
+  useLayoutEffect(() => setHost(document.querySelector('main.app-shell')), []);
 
   useLayoutEffect(() => {
     const place = () => {
       const host = root.current?.parentElement;
-      const el = host?.querySelector(steps[step].target);
+      const el = host?.querySelector(tour[step].target);
       if (!host || !el) return setBox(null);
       el.scrollIntoView({ block: 'nearest' });
       const a = el.getBoundingClientRect();
@@ -34,20 +31,22 @@ export function Guide({ onDone }: { onDone: () => void }) {
       window.clearTimeout(timer);
       window.removeEventListener('resize', place);
     };
-  }, [step]);
+  }, [step, host]);
 
-  return (
-    <div className="guide" ref={root} role="dialog" aria-label={steps[step].title}>
+  if (!host) return null;
+  return createPortal(
+    <div className="guide" ref={root} role="dialog" aria-label={tour[step].title}>
       {box && <div className="guide-ring" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
       <div className="guide-card" style={!box ? { bottom: 120 } : box.below ? { top: box.top + box.height + 12 } : { bottom: `calc(100% - ${box.top - 12}px)` }}>
-        <small>{step + 1} of {steps.length}</small>
-        <strong>{steps[step].title}</strong>
-        <p>{steps[step].text}</p>
+        <small>{step + 1} of {tour.length}</small>
+        <strong>{tour[step].title}</strong>
+        <p>{tour[step].text}</p>
         <div className="guide-actions">
           {!last && <button className="guide-skip" onClick={onDone}>Skip</button>}
-          <button className="guide-next" onClick={() => (last ? onDone() : setStep(step + 1))}>{last ? 'Got it' : 'Next'}</button>
+          <button className="guide-next" onClick={last ? onDone : onNext}>{last ? 'Got it' : 'Next'}</button>
         </div>
       </div>
-    </div>
+    </div>,
+    host,
   );
 }

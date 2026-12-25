@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, UserRound } from 'lucide-react';
+import { ChevronDown, ChevronRight, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, UserRound } from 'lucide-react';
 import { NavTab, RequestData } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -21,6 +21,7 @@ export function ProfileScreen({
   onEditRequest,
   onNewRequest,
   onOpen,
+  hasBio,
 }: {
   onNavigate: (tab: NavTab) => void;
   onOpenProfileSetup: (step: number) => void;
@@ -30,6 +31,7 @@ export function ProfileScreen({
   onEditRequest: (index: number) => void;
   onNewRequest: () => void;
   onOpen: (screen: 'verification' | 'subscription' | 'editProfile') => void;
+  hasBio: boolean;
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
@@ -55,13 +57,13 @@ export function ProfileScreen({
 
         <div className="profile-actions">
           <div className="cab-card cab-card--requests">
-            <button className="cab-head" aria-expanded={pickerOpen} onClick={() => setPickerOpen(!pickerOpen)}>
-              <img src="figma/apartment-1.png" alt="" />
+            <button className="cab-head" aria-expanded={pickerOpen} onClick={() => (requests.length ? setPickerOpen(!pickerOpen) : onNewRequest())}>
+              {requests.length ? <img src="figma/apartment-1.png" alt="" /> : <span className="cab-empty"><Plus size={44} strokeWidth={1.4} /></span>}
               <span>
-                <small>Searching with</small>
-                <strong>{requests[activeRequest] ? summary(requests[activeRequest]).title : 'New request'}</strong>
+                <small>{requests.length ? 'Searching with' : 'We match you by it'}</small>
+                <strong>{requests[activeRequest] ? summary(requests[activeRequest]).title : 'Create your request'}</strong>
               </span>
-              <ChevronDown size={28} />
+              {requests.length ? <ChevronDown size={28} /> : <ChevronRight size={28} />}
             </button>
             {pickerOpen && (
               <>
@@ -91,13 +93,13 @@ export function ProfileScreen({
           </div>
 
           <div className="cab-card">
-            <button className="cab-head" aria-expanded={workOpen} onClick={() => setWorkOpen(!workOpen)}>
+            <button className="cab-head" aria-expanded={workOpen} onClick={() => (hasBio ? setWorkOpen(!workOpen) : onOpenProfileSetup(0))}>
               <img src="figma/mascot-chair.png" alt="" />
               <span>
-                <small>2 minutes to stand out</small>
-                <strong>Work on my profile</strong>
+                <small>{hasBio ? '2 minutes to stand out' : 'People read it before they say yes'}</small>
+                <strong>{hasBio ? 'Work on my profile' : 'Fill in your profile'}</strong>
               </span>
-              <ChevronDown size={28} />
+              {hasBio ? <ChevronDown size={28} /> : <ChevronRight size={28} />}
             </button>
             {workOpen && (
               <div className="big-tiles">

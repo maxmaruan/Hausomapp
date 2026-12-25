@@ -27,17 +27,17 @@ export function RequestWizardScreen({
   setRequest,
   onExit,
   onSubmit,
-  required,
+  first,
 }: {
   request: RequestData;
   setRequest: (updater: (prev: RequestData) => RequestData) => void;
   onExit: () => void;
   onSubmit: () => void;
-  required: boolean;
+  first: boolean;
 }) {
-  // the intro belongs to sign up only; later requests start at the first question
-  const first = required ? 0 : 1;
-  const [step, setStep] = useState(first);
+  // the intro explains why, so only the very first request shows it
+  const start = first ? 0 : 1;
+  const [step, setStep] = useState(start);
   const [tab, setTab] = useState<'edit' | 'preview'>('edit');
 
   const toggleLifestyle = (id: string) =>
@@ -52,7 +52,7 @@ export function RequestWizardScreen({
       mustHaves: prev.mustHaves.includes(id) ? prev.mustHaves.filter((t) => t !== id) : [...prev.mustHaves, id],
     }));
 
-  const back = () => (step === first ? onExit() : setStep((s) => s - 1));
+  const back = () => (step === start ? onExit() : setStep((s) => s - 1));
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1));
   const hasPlace = request.lookingFor === 'entire-home';
   const toggleFeature = (f: string) =>

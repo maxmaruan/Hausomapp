@@ -676,3 +676,4 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .cab-card--requests .req-tile--on { background: var(--mint); }
 .req-tile .req-tile-edit { position: absolute; top: 8px; right: 8px; padding: 8px; }
 .cab-card--requests .big-tiles .req-add { align-items: center; justify-content: center; text-align: center; background: var(--white); }
+.cab-empty { display: flex; flex: 0 0 96px; height: 96px; align-items: center; justify-content: center; border-radius: 12px; background: var(--white); color: var(--forest); }

@@ -222,13 +222,6 @@ export function Scanning({ onDone }: { onDone: Go }) {
   );
 }
 
-export function Welcome({ onRequest }: { onRequest: Go }) {
-  return (
-    <Hero title="Welcome to the community" text="Create your first request to find the best match."
-      bar={<ActionBar label="Create request" onClick={onRequest} />} />
-  );
-}
-
 export function IdDocument({ onBack, onPhoto }: { onBack: Go; onPhoto: Go }) {
   return (
     <Hero title="Show your ID." text="Passport, ID card or residence permit."
