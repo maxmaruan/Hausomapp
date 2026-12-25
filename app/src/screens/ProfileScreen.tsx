@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, ChevronDown, ChevronRight, CreditCard, HelpCircle, LogOut, MapPin, Pencil, Plus, Settings, ShieldCheck, UserRound } from 'lucide-react';
+import { BadgeCheck, ChevronDown, ChevronRight, CreditCard, HelpCircle, Leaf, LogOut, MapPin, Pencil, Plus, Settings, ShieldCheck, UserRound, Video } from 'lucide-react';
 import { NavTab, RequestData } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -23,15 +23,16 @@ export function ProfileScreen({
   onOpen,
 }: {
   onNavigate: (tab: NavTab) => void;
-  onOpenProfileSetup: () => void;
+  onOpenProfileSetup: (step: number) => void;
   requests: RequestData[];
   activeRequest: number;
   onSelectRequest: (index: number) => void;
   onEditRequest: (index: number) => void;
   onNewRequest: () => void;
-  onOpen: (screen: 'verification' | 'subscription') => void;
+  onOpen: (screen: 'verification' | 'subscription' | 'editProfile') => void;
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [workOpen, setWorkOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -100,26 +101,27 @@ export function ProfileScreen({
             )}
           </div>
 
-          <button className="profile-action-card" onClick={onOpenProfileSetup}>
-            <span className="profile-action-icon">
-              <UserRound size={22} />
-            </span>
-            <span className="profile-action-text">
-              <strong>Work on my profile</strong>
-              <small>Stand out in about 2 minutes</small>
-            </span>
-            <ChevronRight size={20} />
-          </button>
-
-          {([
-            ['verification', ShieldCheck, 'Trust & verification', 'Identity, work and social profile'],
-          ] as const).map(([id, Icon, title, sub]) => (
-            <button className="profile-action-card" key={id} onClick={() => onOpen(id)}>
-              <span className="profile-action-icon"><Icon size={22} /></span>
-              <span className="profile-action-text"><strong>{title}</strong><small>{sub}</small></span>
-              <ChevronRight size={20} />
+          <div className="request-picker">
+            <button className="request-picker-head" aria-expanded={workOpen} onClick={() => setWorkOpen(!workOpen)}>
+              <span className="profile-action-text">
+                <strong>Work on my profile</strong>
+                <small>Stand out in about 2 minutes</small>
+              </span>
+              <ChevronDown size={20} />
             </button>
-          ))}
+            {workOpen && ([
+              [UserRound, 'Edit profile', 'Photo, name, city', () => onOpen('editProfile')],
+              [Leaf, 'About you', 'Bio and lifestyle', () => onOpenProfileSetup(1)],
+              [Video, 'Video intro', 'Say hello on camera', () => onOpenProfileSetup(2)],
+              [ShieldCheck, 'Trust & verification', 'Identity, work, social profile', () => onOpen('verification')],
+            ] as const).map(([Icon, title, sub, go]) => (
+              <button className="profile-work-row" key={title} onClick={go}>
+                <Icon size={22} strokeWidth={1.6} />
+                <span className="profile-action-text"><strong>{title}</strong><small>{sub}</small></span>
+                <ChevronRight size={20} />
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 

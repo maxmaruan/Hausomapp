@@ -4,7 +4,9 @@ import {
   ShieldAlert, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { ActionBar, Hero, Page, Row } from '../components/Page';
-import { RequestData } from '../types';
+import { ProfileData, RequestData } from '../types';
+import { TagPicker } from '../components/TagPicker';
+import { lifestyleTags } from '../data/vocabulary';
 
 type Go = () => void;
 
@@ -211,5 +213,24 @@ export function IdDocument({ onBack, onPhoto }: { onBack: Go; onPhoto: Go }) {
       <div className="id-frame" />
       <p><strong>Photo of your document</strong><br />All four corners visible, no glare.</p>
     </Hero>
+  );
+}
+
+export function EditProfile({ profile, setProfile, onBack }: {
+  profile: ProfileData; setProfile: (updater: (prev: ProfileData) => ProfileData) => void; onBack: Go;
+}) {
+  return (
+    <Page title="Edit profile" back="Profile" onBack={onBack} bar={<ActionBar label="Save changes" onClick={onBack} />}>
+      <Row icon={ImagePlus} title="Photo" end={<img className="edit-avatar" src="figma/avatar-1.png" alt="Your photo" />} />
+      <input className="line-input" aria-label="Name" defaultValue="Marie" />
+      <input className="line-input" aria-label="City" defaultValue="Berlin, Kreuzberg" />
+      <textarea className="wizard-textarea" aria-label="About you" maxLength={280} value={profile.bio}
+        onChange={(event) => setProfile((prev) => ({ ...prev, bio: event.target.value }))} />
+      <TagPicker options={lifestyleTags} selected={profile.lifestyleTags}
+        onToggle={(id) => setProfile((prev) => ({
+          ...prev,
+          lifestyleTags: prev.lifestyleTags.includes(id) ? prev.lifestyleTags.filter((t) => t !== id) : [...prev.lifestyleTags, id],
+        }))} />
+    </Page>
   );
 }

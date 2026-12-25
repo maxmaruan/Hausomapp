@@ -649,3 +649,6 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .request-picker-select[aria-checked="true"] .request-picker-radio { border-width: 6px; }
 .request-picker-edit { padding: 8px; }
 .request-picker-new { display: flex; align-items: center; gap: 12px; padding: 14px 0; font-weight: 700; font-size: 14px; }
+.profile-work-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.profile-work-row .profile-action-text { flex: 1; }
+.edit-avatar { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }

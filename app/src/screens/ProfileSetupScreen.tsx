@@ -11,12 +11,14 @@ export function ProfileSetupScreen({
   profile,
   setProfile,
   onExit,
+  startAt = 0,
 }: {
   profile: ProfileData;
   setProfile: (updater: (prev: ProfileData) => ProfileData) => void;
   onExit: () => void;
+  startAt?: number;
 }) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(startAt);
 
   const toggleTag = (id: string) => {
     setProfile((prev) => ({
@@ -32,8 +34,8 @@ export function ProfileSetupScreen({
       Boolean,
     ).length * 20;
 
-  const back = () => (step === 0 ? onExit() : setStep((s) => s - 1));
-  const next = () => (step === TOTAL_STEPS - 1 ? onExit() : setStep((s) => s + 1));
+  const back = () => (step === startAt ? onExit() : setStep((s) => s - 1));
+  const next = () => (startAt > 0 || step === TOTAL_STEPS - 1 ? onExit() : setStep((s) => s + 1));
 
   if (step === 0) {
     return (

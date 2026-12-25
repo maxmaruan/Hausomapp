@@ -18,7 +18,7 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { ProfileSetupScreen } from './screens/ProfileSetupScreen';
 import { RequestWizardScreen } from './screens/RequestWizardScreen';
 import {
-  Checked, Documents, IdDocument, Incoming, Matched, MyRequest, Report, RequestSent, Scanning, SharePhone,
+  Checked, Documents, EditProfile, IdDocument, Incoming, Matched, MyRequest, Report, RequestSent, Scanning, SharePhone,
   Subscription, Verification, Viewing, Welcome,
 } from './screens/FlowScreens';
 
@@ -67,6 +67,7 @@ function App() {
   const [draft, setDraft] = useState<RequestData>(initialRequest);
   const [editing, setEditing] = useState(0);
   const [shown, setShown] = useState(0);
+  const [setupStep, setSetupStep] = useState(0);
 
   useEffect(() => {
     if (screen !== 'splash') return;
@@ -183,6 +184,8 @@ function App() {
   if (screen === 'report') return <Report onBack={toThread} />;
   if (screen === 'subscription') return <Subscription onBack={() => setScreen('profile')} />;
   if (screen === 'verification') return <Verification onBack={() => setScreen('profile')} onIdentity={() => setScreen('idDocument')} />;
+  if (screen === 'editProfile')
+    return <EditProfile profile={profile} setProfile={setProfile} onBack={() => setScreen('profile')} />;
   if (screen === 'requestHome' && requests[shown])
     return (
       <MyRequest
@@ -246,7 +249,10 @@ function App() {
     return (
       <ProfileScreen
         onNavigate={navigateTab}
-        onOpenProfileSetup={() => setScreen('myProfile')}
+        onOpenProfileSetup={(step) => {
+          setSetupStep(step);
+          setScreen('myProfile');
+        }}
         requests={requests}
         activeRequest={activeRequest}
         onSelectRequest={selectRequest}
@@ -260,7 +266,7 @@ function App() {
     );
 
   if (screen === 'myProfile')
-    return <ProfileSetupScreen profile={profile} setProfile={setProfile} onExit={() => (onboarding ? enterApp() : setScreen('profile'))} />;
+    return <ProfileSetupScreen startAt={onboarding ? 0 : setupStep} profile={profile} setProfile={setProfile} onExit={() => (onboarding ? enterApp() : setScreen('profile'))} />;
 
   if (screen === 'myRequest')
     return (
