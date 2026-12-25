@@ -61,8 +61,8 @@ export function ProfileScreen({
             <button className="cab-head" aria-expanded={pickerOpen} onClick={() => (requests.length ? setPickerOpen(!pickerOpen) : onNewRequest())}>
               <span className="cab-icon"><WavingHand size={44} /></span>
               <span>
-                <small>{requests.length ? 'Searching with' : 'We match you by it'}</small>
                 <strong>{requests[activeRequest] ? summary(requests[activeRequest]).title : 'Create your request'}</strong>
+                <small>{requests.length ? 'Searching with' : 'We match you by it'}</small>
               </span>
               {requests.length ? <ChevronDown size={28} /> : <Plus size={28} />}
             </button>
@@ -97,8 +97,8 @@ export function ProfileScreen({
             <button className="cab-head" aria-expanded={workOpen} onClick={() => (hasBio ? setWorkOpen(!workOpen) : onOpenProfileSetup(0))}>
               <span className="cab-icon"><UserRound size={40} strokeWidth={1.4} /></span>
               <span>
-                <small>{hasBio ? '2 minutes to stand out' : 'People read it before they say yes'}</small>
                 <strong>{hasBio ? 'Work on my profile' : 'Fill in your profile'}</strong>
+                <small>{hasBio ? '2 minutes to stand out' : 'People read it before they say yes'}</small>
               </span>
               {hasBio ? <ChevronDown size={28} /> : <Plus size={28} />}
             </button>
