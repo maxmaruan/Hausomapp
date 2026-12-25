@@ -684,3 +684,6 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .ask-skip { background: transparent; color: var(--forest); text-decoration: underline; font-size: 14px; padding: 4px; }
 .cab-head > span.cab-icon { flex: 0 0 auto; flex-direction: row; padding: 12px 4px 12px 8px; }
 .cab-card--requests .cab-icon { color: var(--white); }
+/* Taller cabinet cards; the profile one in the brand pink */
+.cab-head { min-height: 128px; }
+.cab-card:not(.cab-card--requests) { background: var(--cloud); }
