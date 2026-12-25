@@ -2,11 +2,11 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { tour } from '../data/tour';
 
-type Box = { top: number; left: number; width: number; height: number; below: boolean };
+type Dot = { top: number; left: number; low: boolean };
 
-/* First-visit tour across the tabs. Mounted over the current screen, one instance per step. */
+/* First-visit tour: a light dim, a blinking dot on the thing in question, one popup. */
 export function Guide({ step, onNext, onDone }: { step: number; onNext: () => void; onDone: () => void }) {
-  const [box, setBox] = useState<Box | null>(null);
+  const [dot, setDot] = useState<Dot | null>(null);
   const [host, setHost] = useState<Element | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const last = step === tour.length - 1;
@@ -17,12 +17,15 @@ export function Guide({ step, onNext, onDone }: { step: number; onNext: () => vo
     const place = () => {
       const host = root.current?.parentElement;
       const el = host?.querySelector(tour[step].target);
-      if (!host || !el) return setBox(null);
+      if (!host || !el) return setDot(null);
       el.scrollIntoView({ block: 'nearest' });
       const a = el.getBoundingClientRect();
       const b = host.getBoundingClientRect();
-      const top = a.top - b.top - 8;
-      setBox({ top, left: a.left - b.left - 8, width: a.width + 16, height: a.height + 16, below: top < b.height / 2 });
+      // on the element's top-right corner, or beside it when it is plain text
+      const { after } = tour[step];
+      const top = a.top - b.top + (after ? a.height / 2 : 2);
+      const left = Math.min(a.right - b.left + (after ? 16 : -2), b.width - 20);
+      setDot({ top, left, low: top > b.height * 0.5 });
     };
     const timer = window.setTimeout(place, 550);
     place();
@@ -36,8 +39,8 @@ export function Guide({ step, onNext, onDone }: { step: number; onNext: () => vo
   if (!host) return null;
   return createPortal(
     <div className="guide" ref={root} role="dialog" aria-label={tour[step].title}>
-      {box && <div className="guide-ring" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
-      <div className="guide-card" style={!box ? { bottom: 120 } : box.below ? { top: box.top + box.height + 12 } : { bottom: `calc(100% - ${box.top - 12}px)` }}>
+      {dot && <span className="guide-dot" style={{ top: dot.top, left: dot.left }} />}
+      <div className={dot?.low ? 'guide-card guide-card--top' : 'guide-card'}>
         <small>{step + 1} of {tour.length}</small>
         <strong>{tour[step].title}</strong>
         <p>{tour[step].text}</p>

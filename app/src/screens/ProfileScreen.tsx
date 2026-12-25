@@ -94,13 +94,13 @@ export function ProfileScreen({
           </div>
 
           <div className="cab-card">
-            <button className="cab-head" aria-expanded={workOpen} onClick={() => (hasBio ? setWorkOpen(!workOpen) : onOpenProfileSetup(0))}>
+            <button className="cab-head" aria-expanded={workOpen} onClick={() => setWorkOpen(!workOpen)}>
               <span className="cab-icon"><UserRound size={40} strokeWidth={1.4} /></span>
               <span>
-                <strong>{hasBio ? 'Work on my profile' : 'Fill in your profile'}</strong>
+                <strong>Work on my profile</strong>
                 <small>{hasBio ? '2 minutes to stand out' : 'People read it before they say yes'}</small>
               </span>
-              {hasBio ? <ChevronDown size={28} /> : <Plus size={28} />}
+              <ChevronDown size={28} />
             </button>
             {workOpen && (
               <div className="big-tiles">

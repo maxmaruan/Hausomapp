@@ -3,7 +3,7 @@ import { StatusBar } from '../components/StatusBar';
 export function VerifyScreen({ onContinue }: { onContinue: () => void }) {
   return (
     <main className="stage-host">
-      <div className="stage stage--mint">
+      <div className="stage stage--mint ob-fig">
         <StatusBar />
         <div className="vf-card">
           <div className="vf-head">

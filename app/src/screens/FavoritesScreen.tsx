@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react';
 import { matches } from '../data/matches';
 import { MatchKind, NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
@@ -63,7 +64,7 @@ export function FavoritesScreen({
         </div>
         {favorites.length === 0 ? (
           <div className="empty-favorites">
-            <div className="empty-favorites-icon" />
+            <div className="empty-favorites-icon"><Heart size={28} strokeWidth={1.6} /></div>
             <p>No favorites yet</p>
             <small>Tap the heart on a match to save it here.</small>
           </div>

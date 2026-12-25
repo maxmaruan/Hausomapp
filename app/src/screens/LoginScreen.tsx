@@ -3,7 +3,7 @@ import { StatusBar } from '../components/StatusBar';
 export function LoginScreen({ onContinue, onCancel }: { onContinue: () => void; onCancel: () => void }) {
   return (
     <main className="stage-host">
-      <div className="stage stage--mint">
+      <div className="stage stage--mint ob-fig">
         <StatusBar />
         <img className="ob-tile" src="figma/icons/h-tile.svg" alt="Hausom" />
 

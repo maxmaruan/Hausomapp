@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Building2, CalendarDays, Check, ChevronDown, DoorOpen, HandCoins, ImagePlus, MapPin, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Building2, CalendarDays, Check, ChevronDown, DoorOpen, HandCoins, ImagePlus, MapPin, PenLine, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { ActionBar } from '../components/Page';
 import { StatusBar } from '../components/StatusBar';
 import { LookingFor, RequestData, RequestDuration } from '../types';
@@ -7,7 +7,9 @@ import { lifestyleTags, mustHaveTags } from '../data/vocabulary';
 import { WizardShell } from '../components/WizardShell';
 import { TagPicker } from '../components/TagPicker';
 
-const TOTAL_STEPS = 7;
+// six questions, then the review
+const TOTAL_STEPS = 8;
+const REVIEW = TOTAL_STEPS - 1;
 
 const lookingForOptions: { id: LookingFor; title: string; subtitle: string; icon: typeof DoorOpen }[] = [
   { id: 'room', title: 'A room in a shared flat', subtitle: 'Your own room, shared kitchen and living space.', icon: DoorOpen },
@@ -57,11 +59,22 @@ export function RequestWizardScreen({
 
   if (step === 1) {
     return (
+      <WizardShell step={1} totalSteps={TOTAL_STEPS} eyebrow="STEP 1 OF 6" title="What are you looking for?"
+        subtitle="A few lines in your own words. People read this first." onBack={back}
+        footer={<button className="primary-button" disabled={!request.about.trim()} onClick={next}>Continue</button>}>
+        <textarea className="wizard-textarea" aria-label="What are you looking for" placeholder="I’m looking for…" value={request.about}
+          onChange={(event) => setRequest((prev) => ({ ...prev, about: event.target.value }))} />
+      </WizardShell>
+    );
+  }
+
+  if (step === 2) {
+    return (
       <WizardShell
-        step={1}
+        step={2}
         totalSteps={TOTAL_STEPS}
-        eyebrow={hasPlace ? 'STEP 1 OF 3' : 'STEP 1 OF 5'}
-        title="What are you looking for?"
+        eyebrow="STEP 2 OF 6"
+        title="Which kind?"
         onBack={back}
         footer={
           <button className="primary-button" onClick={next}>
@@ -94,9 +107,9 @@ export function RequestWizardScreen({
     );
   }
 
-  if (hasPlace && step === 2) {
+  if (hasPlace && step === 3) {
     return (
-      <WizardShell step={2} totalSteps={TOTAL_STEPS} eyebrow="STEP 2 OF 3" title="Show your place"
+      <WizardShell step={3} totalSteps={TOTAL_STEPS} eyebrow="STEP 3 OF 6" title="Show your place"
         subtitle="Real photos, natural light. No need to stage it." onBack={back}
         footer={<button className="primary-button" onClick={next}>Continue</button>}>
         <div className="photo-grid">
@@ -111,10 +124,10 @@ export function RequestWizardScreen({
     );
   }
 
-  if (hasPlace && step === 3) {
+  if (hasPlace && step === 4) {
     return (
-      <WizardShell step={3} totalSteps={TOTAL_STEPS} eyebrow="STEP 3 OF 3" title="Tell us about the place"
-        onBack={back} footer={<button className="primary-button" onClick={() => setStep(TOTAL_STEPS - 1)}>Review request</button>}>
+      <WizardShell step={4} totalSteps={TOTAL_STEPS} eyebrow="STEP 4 OF 6" title="Tell us about the place"
+        onBack={back} footer={<button className="primary-button" onClick={next}>Continue</button>}>
         <input className="line-input" aria-label="Location" value={request.location}
           onChange={(event) => setRequest((prev) => ({ ...prev, location: event.target.value }))} />
         <input className="line-input" aria-label="Price per month" inputMode="numeric" value={request.placePrice}
@@ -127,6 +140,26 @@ export function RequestWizardScreen({
               onClick={() => setRequest((prev) => ({ ...prev, placeType: t }))}>{t}</button>
           ))}
         </div>
+        <input className="line-input" aria-label="Size, m²" placeholder="Size, m²" value={request.placeSize}
+          onChange={(event) => setRequest((prev) => ({ ...prev, placeSize: event.target.value }))} />
+        <input className="line-input" aria-label="Rooms" placeholder="Rooms" value={request.rooms}
+          onChange={(event) => setRequest((prev) => ({ ...prev, rooms: event.target.value }))} />
+        <input className="line-input" aria-label="Floor" placeholder="Floor" value={request.floor}
+          onChange={(event) => setRequest((prev) => ({ ...prev, floor: event.target.value }))} />
+        <input className="line-input" aria-label="Deposit, €" placeholder="Deposit, €" value={request.deposit}
+          onChange={(event) => setRequest((prev) => ({ ...prev, deposit: event.target.value }))} />
+      </WizardShell>
+    );
+  }
+
+  if (hasPlace && step === 5) {
+    return (
+      <WizardShell step={5} totalSteps={TOTAL_STEPS} eyebrow="STEP 5 OF 6" title="About the flat"
+        subtitle="Light, neighbours, the street, house rules." onBack={back}
+        footer={<button className="primary-button" onClick={next}>Continue</button>}>
+        <textarea className="wizard-textarea" aria-label="About the flat" placeholder="What is it like to live here?" value={request.placeAbout}
+          onChange={(event) => setRequest((prev) => ({ ...prev, placeAbout: event.target.value }))} />
+        <p className="wizard-section-label">WHAT IT HAS</p>
         <div className="chip-group">
           {['Furnished', 'Balcony', 'Pets friendly', 'No smoking', 'Quiet house'].map((f) => (
             <button key={f} className={`chip ${request.features.includes(f) ? 'chip--selected' : ''}`} onClick={() => toggleFeature(f)}>{f}</button>
@@ -136,29 +169,44 @@ export function RequestWizardScreen({
     );
   }
 
-  if (hasPlace && step === TOTAL_STEPS - 1) {
+  if (hasPlace && step === 6) {
+    return (
+      <WizardShell step={6} totalSteps={TOTAL_STEPS} eyebrow="STEP 6 OF 6" title="What’s non-negotiable?"
+        subtitle="Pick what you won’t compromise on. We’ll only surface people who clear these." onBack={back}
+        footer={<button className="primary-button" onClick={next}>Review request</button>}>
+        <TagPicker options={mustHaveTags} selected={request.mustHaves} onToggle={toggleMustHave} />
+      </WizardShell>
+    );
+  }
+
+  if (hasPlace && step === REVIEW) {
     return (
       <main className="app-shell app-shell--mint">
         <StatusBar />
         <section className="screen-content pg">
           <h1 className="pg-title">Your request</h1>
           <img className="pg-photo" src="figma/apartment-1.png" alt="Your place" />
+          <p className="pg-sub pg-about">{request.about}</p>
           <p className="pg-sub"><strong>{request.placeType} in {request.location}</strong></p>
           <p className="pg-sub">{request.moveInDate || 'Flexible dates'} · {request.placePrice} € / month</p>
+          <p className="pg-sub">{[request.placeSize && `${request.placeSize} m²`, request.rooms && `${request.rooms} rooms`, request.floor && `${request.floor} floor`, request.deposit && `${request.deposit} € deposit`].filter(Boolean).join(' · ')}</p>
+          {request.placeAbout && <p className="pg-sub pg-about">{request.placeAbout}</p>}
           <div className="pg-chips">{request.features.map((f) => <span className="pg-tag" key={f}>{f}</span>)}</div>
+          {request.mustHaves.length > 0 && <p className="pg-sub"><strong>Non-negotiable</strong></p>}
+          <div className="pg-chips">{mustHaveTags.filter((t) => request.mustHaves.includes(t.id)).map((t) => <span className="pg-tag" key={t.id}>{t.label}</span>)}</div>
         </section>
-        <ActionBar link="Back" onLink={() => setStep(3)} label="Find my matches"
+        <ActionBar link="Back" onLink={() => setStep(4)} label="Find my matches"
           onClick={onSubmit} />
       </main>
     );
   }
 
-  if (step === 2) {
+  if (step === 3) {
     return (
       <WizardShell
-        step={2}
+        step={3}
         totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 2 OF 5"
+        eyebrow="STEP 3 OF 6"
         title="Where and when?"
         onBack={back}
         footer={
@@ -198,13 +246,13 @@ export function RequestWizardScreen({
     );
   }
 
-  if (step === 3) {
+  if (step === 4) {
     const span = request.budgetMax - request.budgetMin;
     return (
       <WizardShell
-        step={3}
+        step={4}
         totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 3 OF 5"
+        eyebrow="STEP 4 OF 6"
         title="What’s your budget?"
         subtitle="Per month, all-in. We’ll only show you matches inside this range."
         onBack={back}
@@ -246,12 +294,12 @@ export function RequestWizardScreen({
     );
   }
 
-  if (step === 4) {
+  if (step === 5) {
     return (
       <WizardShell
-        step={4}
+        step={5}
         totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 4 OF 5"
+        eyebrow="STEP 5 OF 6"
         title="What’s your lifestyle like?"
         subtitle="This is what we match on — be honest, not aspirational."
         onBack={back}
@@ -266,12 +314,12 @@ export function RequestWizardScreen({
     );
   }
 
-  if (step === 5) {
+  if (step === 6) {
     return (
       <WizardShell
-        step={5}
+        step={6}
         totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 5 OF 5"
+        eyebrow="STEP 6 OF 6"
         title="What’s non-negotiable?"
         subtitle="Pick what you won’t compromise on. We’ll only surface matches that clear these."
         onBack={back}
@@ -290,12 +338,13 @@ export function RequestWizardScreen({
   const durationLabel = durationOptions.find((option) => option.id === request.duration)?.label;
   const picked = [...lifestyleTags.filter((t) => request.lifestyleTags.includes(t.id)), ...mustHaveTags.filter((t) => request.mustHaves.includes(t.id))];
   const fields: [typeof DoorOpen, string, number][] = [
-    [DoorOpen, lookingForLabel ?? '', 1],
-    [CalendarDays, `${request.moveInDate || 'Flexible move-in'} · ${durationLabel}`, 2],
-    [MapPin, request.location, 2],
-    [HandCoins, `€${request.budgetMin} – €${request.budgetMax} / month`, 3],
-    [Sparkles, lifestyleTags.filter((t) => request.lifestyleTags.includes(t.id)).map((t) => t.label).join(', ') || 'Add your lifestyle', 4],
-    [ShieldCheck, mustHaveTags.filter((t) => request.mustHaves.includes(t.id)).map((t) => t.label).join(', ') || 'Add must-haves', 5],
+    [PenLine, request.about, 1],
+    [DoorOpen, lookingForLabel ?? '', 2],
+    [CalendarDays, `${request.moveInDate || 'Flexible move-in'} · ${durationLabel}`, 3],
+    [MapPin, request.location, 3],
+    [HandCoins, `€${request.budgetMin} – €${request.budgetMax} / month`, 4],
+    [Sparkles, lifestyleTags.filter((t) => request.lifestyleTags.includes(t.id)).map((t) => t.label).join(', ') || 'Add your lifestyle', 5],
+    [ShieldCheck, mustHaveTags.filter((t) => request.mustHaves.includes(t.id)).map((t) => t.label).join(', ') || 'Add must-haves', 6],
   ];
 
   return (
@@ -317,7 +366,8 @@ export function RequestWizardScreen({
           ))
         ) : (
           <>
-            <img className="pg-photo" src="figma/avatar-1.png" alt="Marie" />
+            <img className="pg-photo" src="figma/profile-photo.jpg" alt="Marie" />
+            <p className="pg-sub pg-about">{request.about}</p>
             <p className="pg-sub"><strong>Marie, 44</strong> · {lookingForLabel} · {request.location}</p>
             <p className="pg-sub">{request.moveInDate || 'Flexible move-in'} · €{request.budgetMin} – €{request.budgetMax} / month</p>
             <div className="pg-chips">{picked.map((t) => <span className="pg-tag" key={t.id}>{t.label}</span>)}</div>

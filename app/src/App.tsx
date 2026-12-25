@@ -33,6 +33,12 @@ const initialProfile: ProfileData = {
 };
 
 const initialRequest: RequestData = {
+  about: '',
+  placeAbout: '',
+  placeSize: '',
+  rooms: '',
+  floor: '',
+  deposit: '',
   lookingFor: 'room',
   location: 'Berlin',
   budgetMin: 800,
@@ -56,7 +62,7 @@ function App() {
   const [tourStep, setTourStep] = useState<number | null>(null);
   // the first-request popup over the cabinet, shown once when the tour ends
   const [askRequest, setAskRequest] = useState(false);
-  const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
+  const [likedIds, setLikedIds] = useState<Set<string>>(new Set(['lena', 'jaimy-2']));
   const [expanded, setExpanded] = useState(false);
   const [activeFilter, setActiveFilter] = useState<MatchKind>('landlord');
   const [preloaderStage, setPreloaderStage] = useState<0 | 1>(0);

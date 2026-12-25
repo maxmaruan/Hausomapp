@@ -37,6 +37,8 @@ export interface ProfileData {
 }
 
 export interface RequestData {
+  // the person's own words: what they are looking for
+  about: string;
   lookingFor: LookingFor;
   location: string;
   budgetMin: number;
@@ -51,6 +53,11 @@ export interface RequestData {
   placePrice: string;
   placeType: string;
   features: string[];
+  placeAbout: string;
+  placeSize: string;
+  rooms: string;
+  floor: string;
+  deposit: string;
   visible: boolean;
 }
 

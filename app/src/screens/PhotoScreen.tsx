@@ -1,9 +1,10 @@
+import { ActionBar } from '../components/Page';
 import { StatusBar } from '../components/StatusBar';
 
 export function PhotoScreen({ onContinue }: { onContinue: () => void }) {
   return (
     <main className="stage-host">
-      <div className="stage stage--mint">
+      <div className="stage stage--mint ob-fig">
         <StatusBar />
         <img className="ob-tile" src="figma/icons/h-tile.svg" alt="Hausom" />
 
@@ -16,9 +17,7 @@ export function PhotoScreen({ onContinue }: { onContinue: () => void }) {
           Upload photo
         </button>
 
-        <button className="ob-next" onClick={onContinue}>
-          Next
-        </button>
+        <ActionBar label="Next" onClick={onContinue} />
       </div>
     </main>
   );
