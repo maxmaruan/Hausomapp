@@ -666,5 +666,5 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .match-card--person .mc-offer { line-height: 15px; }
 .match-card--person .mc-identity p { line-height: 15px; }
 .match-card--person .mc-photo { height: 177px; }
-.match-card--person .mc-main { gap: 12px; }
-.match-card--person .mc-body { padding-top: 7px; }
+.match-card--person .mc-main { gap: 15px; }
+.match-card--person .mc-body { padding-top: 8px; }
