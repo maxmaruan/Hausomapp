@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Ban, BadgeCheck, Briefcase, CalendarDays, Check, FileText, Flag, Heart, MessageSquare, Phone,
+  Ban, BadgeCheck, Briefcase, CalendarDays, Check, FileText, Flag, Heart, ImagePlus, MessageSquare, Phone,
   ShieldAlert, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { ActionBar, Hero, Page, Row } from '../components/Page';
