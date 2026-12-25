@@ -35,7 +35,9 @@ export function RequestWizardScreen({
   onSubmit: () => void;
   required: boolean;
 }) {
-  const [step, setStep] = useState(0);
+  // the intro belongs to sign up only; later requests start at the first question
+  const first = required ? 0 : 1;
+  const [step, setStep] = useState(first);
   const [tab, setTab] = useState<'edit' | 'preview'>('edit');
 
   const toggleLifestyle = (id: string) =>
@@ -50,7 +52,7 @@ export function RequestWizardScreen({
       mustHaves: prev.mustHaves.includes(id) ? prev.mustHaves.filter((t) => t !== id) : [...prev.mustHaves, id],
     }));
 
-  const back = () => (step === 0 ? onExit() : setStep((s) => s - 1));
+  const back = () => (step === first ? onExit() : setStep((s) => s - 1));
   const next = () => setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1));
   const hasPlace = request.lookingFor === 'entire-home';
   const toggleFeature = (f: string) =>
@@ -60,7 +62,6 @@ export function RequestWizardScreen({
     return (
       <WizardShell step={0} totalSteps={TOTAL_STEPS} onBack={onExit} bare footer={<>
           <button className="primary-button" onClick={() => setStep(1)}>Start</button>
-          {!required && <button className="wizard-skip" onClick={onExit}>Cancel</button>}
         </>}>
         <div className="wizard-intro">
           <span className="wizard-intro-icon">
