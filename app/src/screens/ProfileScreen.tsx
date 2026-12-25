@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ChevronDown, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, UserRound } from 'lucide-react';
+import { ChevronDown, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, Smile, UserRound } from 'lucide-react';
 import { NavTab, RequestData } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
+import { WavingHand } from '../components/WavingHand';
 
 const summary = (r: RequestData) =>
   r.lookingFor === 'entire-home'
@@ -62,7 +63,7 @@ export function ProfileScreen({
         <div className="profile-actions">
           <div className="cab-card cab-card--requests">
             <button className="cab-head" aria-expanded={pickerOpen} onClick={() => (requests.length ? setPickerOpen(!pickerOpen) : onNewRequest())}>
-              <span className="cab-icon"><House size={40} strokeWidth={1.4} /></span>
+              <span className="cab-icon"><WavingHand size={44} /></span>
               <span>
                 <small>{requests.length ? 'Searching with' : 'We match you by it'}</small>
                 <strong>{requests[activeRequest] ? summary(requests[activeRequest]).title : 'Create your request'}</strong>
@@ -108,7 +109,7 @@ export function ProfileScreen({
             {workOpen && (
               <div className="big-tiles">
                 <button onClick={() => onOpenProfileSetup(1)}>
-                  <UserRound size={36} strokeWidth={1.4} />
+                  <Smile size={36} strokeWidth={1.4} />
                   <strong>About you</strong>
                   <small>Bio, work, lifestyle, video</small>
                 </button>
