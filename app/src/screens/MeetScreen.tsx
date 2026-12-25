@@ -1,3 +1,4 @@
+import { Bell, SlidersHorizontal } from 'lucide-react';
 import { matches } from '../data/matches';
 import { MatchKind, NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
@@ -7,7 +8,7 @@ import { StatusBar } from '../components/StatusBar';
 const filters: { id: MatchKind; label: string }[] = [
   { id: 'landlord', label: 'Landlord' },
   { id: 'tenant', label: 'Tenant' },
-  { id: 'roommate', label: 'Roomate' },
+  { id: 'roommate', label: 'Roommate' },
 ];
 
 export function MeetScreen({
@@ -18,6 +19,8 @@ export function MeetScreen({
   onToggleLike,
   onOpenMatch,
   onNavigate,
+  onFilters,
+  onNotifications,
 }: {
   activeFilter: MatchKind;
   setActiveFilter: (filter: MatchKind) => void;
@@ -26,6 +29,8 @@ export function MeetScreen({
   onToggleLike: (id: string) => void;
   onOpenMatch: (id: string) => void;
   onNavigate: (tab: NavTab) => void;
+  onFilters: () => void;
+  onNotifications: () => void;
 }) {
   const feed = matches.filter((match) => match.kind === activeFilter);
 
@@ -34,7 +39,13 @@ export function MeetScreen({
       <StatusBar dark={false} />
       <section className="screen-content meet-screen">
         <header className="meet-header">
-          <h1>Meet</h1>
+          <div className="meet-title-row">
+            <h1>Meet</h1>
+            <div className="meet-tools">
+              <button onClick={onFilters} aria-label="Filters"><SlidersHorizontal size={18} /></button>
+              <button onClick={onNotifications} aria-label="Notifications"><Bell size={18} /></button>
+            </div>
+          </div>
           <div className="meet-subrow">
             <span className="meet-subrow-label">Your best</span>
             <div className="filter-tabs">

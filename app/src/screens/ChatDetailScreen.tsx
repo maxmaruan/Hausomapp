@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, MoreHorizontal, Send } from 'lucide-react';
+import { ArrowLeft, CalendarDays, FileText, Flag, MoreHorizontal, Phone, Send } from 'lucide-react';
 import { ChatThread } from '../types';
 import { getMatch } from '../data/matches';
 
@@ -7,11 +7,14 @@ export function ChatDetailScreen({
   thread,
   onBack,
   onSendMessage,
+  onAction,
 }: {
   thread: ChatThread;
   onBack: () => void;
   onSendMessage: (text: string) => void;
+  onAction: (action: 'viewing' | 'documents' | 'sharePhone' | 'report') => void;
 }) {
+  const [menu, setMenu] = useState(false);
   const [draft, setDraft] = useState('');
   const match = getMatch(thread.matchId);
   if (!match) return null;
@@ -34,10 +37,22 @@ export function ChatDetailScreen({
           <strong>{match.name}</strong>
           <span>Online</span>
         </div>
-        <button className="circle-button circle-button--light" aria-label="More options">
+        <button className="circle-button circle-button--light" aria-label="More options" onClick={() => setMenu(true)}>
           <MoreHorizontal size={18} />
         </button>
       </header>
+      {menu && (
+        <>
+          <button className="settings-overlay" onClick={() => setMenu(false)} aria-label="Close menu" />
+          <div className="settings-sheet">
+            <button className="settings-sheet-item" onClick={() => onAction('viewing')}><CalendarDays size={16} /> Plan a viewing</button>
+            <button className="settings-sheet-item" onClick={() => onAction('documents')}><FileText size={16} /> Share documents</button>
+            <button className="settings-sheet-item" onClick={() => onAction('sharePhone')}><Phone size={16} /> Share your number</button>
+            <div className="settings-sheet-divider" />
+            <button className="settings-sheet-item settings-sheet-item--danger" onClick={() => onAction('report')}><Flag size={16} /> Report or block</button>
+          </div>
+        </>
+      )}
       <div className="chat-messages">
         {thread.messages.map((message) => (
           <div key={message.id} className={`chat-bubble-row ${message.from === 'me' ? 'chat-bubble-row--me' : ''}`}>

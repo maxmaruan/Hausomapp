@@ -18,6 +18,10 @@ import { ChatDetailScreen } from './screens/ChatDetailScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { ProfileSetupScreen } from './screens/ProfileSetupScreen';
 import { RequestWizardScreen } from './screens/RequestWizardScreen';
+import {
+  Checked, Documents, Filters, Incoming, Matched, MyPlace, Notifications, Report, RequestSent, SharePhone,
+  Subscription, Verification, Viewing,
+} from './screens/FlowScreens';
 
 const initialProfile: ProfileData = {
   bio: '',
@@ -90,7 +94,15 @@ function App() {
     setScreen('detail');
   };
 
-  const sendRequest = () => {
+  const [returnTo, setReturnTo] = useState<Screen>('meet');
+  const open = (next: Screen) => {
+    setReturnTo(screen);
+    setScreen(next);
+  };
+  const goBack = () => setScreen(returnTo === screen ? 'meet' : returnTo);
+
+  const sendRequest = () => setScreen('requestSent');
+  const toChats = () => {
     setActiveTab('chat');
     setScreen('chatList');
   };
@@ -122,7 +134,25 @@ function App() {
   if (screen === 'setupPhoto') return <PhotoScreen onContinue={() => setScreen('role')} />;
   if (screen === 'role')
     return <RoleScreen selectedRole={selectedRole} setSelectedRole={setSelectedRole} onContinue={() => setScreen('verify')} />;
-  if (screen === 'verify') return <VerifyScreen onContinue={() => setScreen('meet')} />;
+  if (screen === 'verify') return <VerifyScreen onContinue={() => setScreen('checking')} />;
+  if (screen === 'checking') return <Checked verified={false} onNext={() => setScreen('verified')} />;
+  if (screen === 'verified') return <Checked verified onNext={() => setScreen('meet')} />;
+
+  const threadName = getMatch(chatThreads.find((t) => t.id === selectedThreadId)?.matchId ?? '')?.name ?? 'Marie';
+  const toThread = () => setScreen(selectedThreadId ? 'chatDetail' : 'chatList');
+  if (screen === 'notifications') return <Notifications onBack={goBack} onIncoming={() => setScreen('incoming')} onMatched={() => setScreen('matched')} />;
+  if (screen === 'filters') return <Filters onBack={() => setScreen('meet')} />;
+  if (screen === 'requestSent')
+    return <RequestSent name={getMatch(selectedMatchId ?? '')?.name ?? 'Marie'} onMeet={() => navigateTab('meet')} onChat={toChats} />;
+  if (screen === 'incoming') return <Incoming onBack={() => setScreen('notifications')} onAccept={() => setScreen('matched')} />;
+  if (screen === 'matched') return <Matched onMessage={toChats} onLater={() => navigateTab('meet')} />;
+  if (screen === 'viewing') return <Viewing onBack={toThread} />;
+  if (screen === 'sharePhone') return <SharePhone name={threadName} onBack={toThread} />;
+  if (screen === 'documents') return <Documents name={threadName} onBack={toThread} />;
+  if (screen === 'report') return <Report onBack={toThread} />;
+  if (screen === 'subscription') return <Subscription onBack={() => setScreen('profile')} />;
+  if (screen === 'verification') return <Verification onBack={() => setScreen('profile')} onIdentity={() => setScreen('verify')} />;
+  if (screen === 'myPlace') return <MyPlace onBack={() => setScreen('profile')} />;
 
   if (screen === 'detail' && selectedMatchId) {
     const match = getMatch(selectedMatchId);
@@ -155,6 +185,7 @@ function App() {
         onToggleLike={toggleLike}
         onOpenMatch={openMatch}
         onNavigate={navigateTab}
+        onImprove={() => setScreen('myRequest')}
       />
     );
 
@@ -164,12 +195,12 @@ function App() {
     const thread = chatThreads.find((item) => item.id === selectedThreadId);
     if (thread)
       return (
-        <ChatDetailScreen thread={thread} onBack={() => setScreen('chatList')} onSendMessage={(text) => sendMessage(thread.id, text)} />
+        <ChatDetailScreen thread={thread} onBack={() => setScreen('chatList')} onSendMessage={(text) => sendMessage(thread.id, text)} onAction={setScreen} />
       );
   }
 
   if (screen === 'profile')
-    return <ProfileScreen onNavigate={navigateTab} onOpenProfileSetup={() => setScreen('myProfile')} onOpenRequest={() => setScreen('myRequest')} />;
+    return <ProfileScreen onNavigate={navigateTab} onOpenProfileSetup={() => setScreen('myProfile')} onOpenRequest={() => setScreen('myRequest')} onOpen={open} />;
 
   if (screen === 'myProfile')
     return <ProfileSetupScreen profile={profile} setProfile={setProfile} onExit={() => setScreen('profile')} />;
@@ -186,6 +217,8 @@ function App() {
       onToggleLike={toggleLike}
       onOpenMatch={openMatch}
       onNavigate={navigateTab}
+      onFilters={() => setScreen('filters')}
+      onNotifications={() => open('notifications')}
     />
   );
 }

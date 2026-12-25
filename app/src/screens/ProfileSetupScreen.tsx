@@ -37,7 +37,10 @@ export function ProfileSetupScreen({
 
   if (step === 0) {
     return (
-      <WizardShell step={0} totalSteps={TOTAL_STEPS} onBack={onExit} bare footer={null}>
+      <WizardShell step={0} totalSteps={TOTAL_STEPS} onBack={onExit} bare footer={<>
+          <button className="primary-button" onClick={() => setStep(1)}>Let’s go</button>
+          <button className="wizard-skip" onClick={onExit}>Maybe later</button>
+        </>}>
         <div className="wizard-intro">
           <span className="wizard-intro-icon">
             <UserRound size={28} />
@@ -48,12 +51,6 @@ export function ProfileSetupScreen({
             A complete profile gets noticed first — and skips the small talk later. Takes about two minutes, and you can stop
             whenever you want.
           </p>
-          <button className="primary-button" onClick={() => setStep(1)}>
-            Let’s go
-          </button>
-          <button className="wizard-skip" onClick={onExit}>
-            Maybe later
-          </button>
         </div>
       </WizardShell>
     );
@@ -193,7 +190,7 @@ export function ProfileSetupScreen({
   }
 
   return (
-    <WizardShell step={4} totalSteps={TOTAL_STEPS} onBack={back} bare footer={null}>
+    <WizardShell step={4} totalSteps={TOTAL_STEPS} onBack={back} bare footer={<button className="primary-button" onClick={onExit}>Back to profile</button>}>
       <div className="wizard-intro">
         <span className="wizard-intro-icon">
           <CheckCircle2 size={28} />
@@ -208,9 +205,6 @@ export function ProfileSetupScreen({
             ? 'Strong profile — you’re ready to send requests that actually get read.'
             : 'Good start. You can always come back and add more from your profile.'}
         </p>
-        <button className="primary-button" onClick={onExit}>
-          Back to profile
-        </button>
       </div>
     </WizardShell>
   );

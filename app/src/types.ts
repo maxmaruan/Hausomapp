@@ -16,7 +16,9 @@ export type Screen =
   | 'chatDetail'
   | 'profile'
   | 'myProfile'
-  | 'myRequest';
+  | 'myRequest'
+  | 'notifications' | 'filters' | 'requestSent' | 'incoming' | 'matched' | 'viewing' | 'sharePhone'
+  | 'documents' | 'report' | 'subscription' | 'verification' | 'checking' | 'verified' | 'myPlace';
 
 export type NavTab = 'meet' | 'favorite' | 'chat' | 'profile';
 

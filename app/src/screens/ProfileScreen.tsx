@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, ChevronRight, CreditCard, HelpCircle, LogOut, MapPin, Settings, Sparkles, UserRound } from 'lucide-react';
+import { BadgeCheck, Bell, ChevronRight, CreditCard, HelpCircle, House, LogOut, MapPin, Settings, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { NavTab } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -8,10 +8,12 @@ export function ProfileScreen({
   onNavigate,
   onOpenProfileSetup,
   onOpenRequest,
+  onOpen,
 }: {
   onNavigate: (tab: NavTab) => void;
   onOpenProfileSetup: () => void;
   onOpenRequest: () => void;
+  onOpen: (screen: 'myPlace' | 'verification' | 'notifications' | 'subscription') => void;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -72,6 +74,18 @@ export function ProfileScreen({
             </span>
             <ChevronRight size={20} />
           </button>
+
+          {([
+            ['myPlace', House, 'My place', 'Photos, details and visibility'],
+            ['verification', ShieldCheck, 'Trust & verification', 'Identity, work and social profile'],
+            ['notifications', Bell, 'Notifications', 'Requests and replies'],
+          ] as const).map(([id, Icon, title, sub]) => (
+            <button className="profile-action-card" key={id} onClick={() => onOpen(id)}>
+              <span className="profile-action-icon"><Icon size={22} /></span>
+              <span className="profile-action-text"><strong>{title}</strong><small>{sub}</small></span>
+              <ChevronRight size={20} />
+            </button>
+          ))}
         </div>
       </section>
 
@@ -82,7 +96,7 @@ export function ProfileScreen({
             <button className="settings-sheet-item">
               <Settings size={16} /> Settings
             </button>
-            <button className="settings-sheet-item">
+            <button className="settings-sheet-item" onClick={() => onOpen('subscription')}>
               <CreditCard size={16} /> Subscription
             </button>
             <button className="settings-sheet-item">

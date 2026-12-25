@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Building2, Check, DoorOpen, Sparkles, Users } from 'lucide-react';
+import { Building2, CalendarDays, Check, ChevronDown, DoorOpen, HandCoins, MapPin, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { ActionBar } from '../components/Page';
+import { StatusBar } from '../components/StatusBar';
 import { LookingFor, RequestData, RequestDuration } from '../types';
 import { lifestyleTags, mustHaveTags } from '../data/vocabulary';
 import { WizardShell } from '../components/WizardShell';
@@ -30,6 +32,7 @@ export function RequestWizardScreen({
   onExit: () => void;
 }) {
   const [step, setStep] = useState(0);
+  const [tab, setTab] = useState<'edit' | 'preview'>('edit');
 
   const toggleLifestyle = (id: string) =>
     setRequest((prev) => ({
@@ -48,7 +51,10 @@ export function RequestWizardScreen({
 
   if (step === 0) {
     return (
-      <WizardShell step={0} totalSteps={TOTAL_STEPS} onBack={onExit} bare footer={null}>
+      <WizardShell step={0} totalSteps={TOTAL_STEPS} onBack={onExit} bare footer={<>
+          <button className="primary-button" onClick={() => setStep(1)}>Start</button>
+          <button className="wizard-skip" onClick={onExit}>Maybe later</button>
+        </>}>
         <div className="wizard-intro">
           <span className="wizard-intro-icon">
             <Sparkles size={26} />
@@ -58,12 +64,6 @@ export function RequestWizardScreen({
           <p className="wizard-intro-copy">
             The more specific you are, the better your matches — this is exactly what the matching score is built on.
           </p>
-          <button className="primary-button" onClick={() => setStep(1)}>
-            Start
-          </button>
-          <button className="wizard-skip" onClick={onExit}>
-            Maybe later
-          </button>
         </div>
       </WizardShell>
     );
@@ -243,62 +243,51 @@ export function RequestWizardScreen({
 
   const lookingForLabel = lookingForOptions.find((option) => option.id === request.lookingFor)?.title;
   const durationLabel = durationOptions.find((option) => option.id === request.duration)?.label;
+  const picked = [...lifestyleTags.filter((t) => request.lifestyleTags.includes(t.id)), ...mustHaveTags.filter((t) => request.mustHaves.includes(t.id))];
+  const fields: [typeof DoorOpen, string, number][] = [
+    [DoorOpen, lookingForLabel ?? '', 1],
+    [CalendarDays, `${request.moveInDate || 'Flexible move-in'} · ${durationLabel}`, 2],
+    [MapPin, request.location, 2],
+    [HandCoins, `€${request.budgetMin} – €${request.budgetMax} / month`, 3],
+    [Sparkles, lifestyleTags.filter((t) => request.lifestyleTags.includes(t.id)).map((t) => t.label).join(', ') || 'Add your lifestyle', 4],
+    [ShieldCheck, mustHaveTags.filter((t) => request.mustHaves.includes(t.id)).map((t) => t.label).join(', ') || 'Add must-haves', 5],
+  ];
 
   return (
-    <WizardShell
-      step={6}
-      totalSteps={TOTAL_STEPS}
-      eyebrow="READY TO GO"
-      title="Here’s what we’ll match on"
-      onBack={back}
-      footer={
-        <button
-          className="primary-button"
-          onClick={() => {
-            setRequest((prev) => ({ ...prev, submitted: true }));
-            onExit();
-          }}
-        >
-          Create request
-        </button>
-      }
-    >
-      <div className="review-card">
-        <div className="review-row">
-          <span>Looking for</span>
-          <strong>{lookingForLabel}</strong>
+    <main className="app-shell app-shell--mint">
+      <StatusBar />
+      <section className="screen-content pg">
+        <h1 className="pg-title">Your request</h1>
+        <div className="tabs">
+          <button className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>Edit</button>
+          <button className={tab === 'preview' ? 'on' : ''} onClick={() => setTab('preview')}>Preview</button>
         </div>
-        <div className="review-row">
-          <span>Location</span>
-          <strong>{request.location}</strong>
-        </div>
-        <div className="review-row">
-          <span>Move-in</span>
-          <strong>{request.moveInDate || 'Flexible'}</strong>
-        </div>
-        <div className="review-row">
-          <span>Duration</span>
-          <strong>{durationLabel}</strong>
-        </div>
-        <div className="review-row">
-          <span>Budget</span>
-          <strong>
-            €{request.budgetMin} – €{request.budgetMax}
-          </strong>
-        </div>
-      </div>
-      {request.lifestyleTags.length > 0 && (
-        <>
-          <p className="wizard-section-label">LIFESTYLE</p>
-          <TagPicker options={lifestyleTags.filter((t) => request.lifestyleTags.includes(t.id))} selected={request.lifestyleTags} onToggle={() => {}} />
-        </>
-      )}
-      {request.mustHaves.length > 0 && (
-        <>
-          <p className="wizard-section-label">MUST-HAVES</p>
-          <TagPicker options={mustHaveTags.filter((t) => request.mustHaves.includes(t.id))} selected={request.mustHaves} onToggle={() => {}} />
-        </>
-      )}
-    </WizardShell>
+        {tab === 'edit' ? (
+          fields.map(([Icon, value, to]) => (
+            <button className="field-row" key={value + to} onClick={() => setStep(to)}>
+              <Icon size={20} strokeWidth={1.6} />
+              <span>{value}</span>
+              <ChevronDown size={18} />
+            </button>
+          ))
+        ) : (
+          <>
+            <img className="pg-photo" src="figma/avatar-1.png" alt="Marie" />
+            <p className="pg-sub"><strong>Marie, 44</strong> · {lookingForLabel} · {request.location}</p>
+            <p className="pg-sub">{request.moveInDate || 'Flexible move-in'} · €{request.budgetMin} – €{request.budgetMax} / month</p>
+            <div className="pg-chips">{picked.map((t) => <span className="pg-tag" key={t.id}>{t.label}</span>)}</div>
+          </>
+        )}
+      </section>
+      <ActionBar
+        link="Back"
+        onLink={back}
+        label="Find my matches"
+        onClick={() => {
+          setRequest((prev) => ({ ...prev, submitted: true }));
+          onExit();
+        }}
+      />
+    </main>
   );
 }

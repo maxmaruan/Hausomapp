@@ -7,7 +7,7 @@ import { StatusBar } from '../components/StatusBar';
 const filters: { id: MatchKind; label: string }[] = [
   { id: 'landlord', label: 'Landlord' },
   { id: 'tenant', label: 'Tenant' },
-  { id: 'roommate', label: 'Roomate' },
+  { id: 'roommate', label: 'Roommate' },
 ];
 
 export function FavoritesScreen({
@@ -17,6 +17,7 @@ export function FavoritesScreen({
   onToggleLike,
   onOpenMatch,
   onNavigate,
+  onImprove,
 }: {
   activeFilter: MatchKind;
   setActiveFilter: (filter: MatchKind) => void;
@@ -24,8 +25,23 @@ export function FavoritesScreen({
   onToggleLike: (id: string) => void;
   onOpenMatch: (id: string) => void;
   onNavigate: (tab: NavTab) => void;
+  onImprove: () => void;
 }) {
   const favorites = matches.filter((match) => match.kind === activeFilter && likedIds.has(match.id));
+
+  if (likedIds.size === 0)
+    return (
+      <main className="app-shell app-shell--with-nav app-shell--mint">
+        <StatusBar />
+        <section className="hero-screen">
+          <h1 className="ob-h1">No favorites yet</h1>
+          <p>Tap the heart on a match to save it here.</p>
+          <img className="hero-image" src="mascot-home.png" alt="" />
+          <button className="primary-button" onClick={onImprove}>Improve matches</button>
+        </section>
+        <BottomNav active="favorite" onNavigate={onNavigate} />
+      </main>
+    );
 
   return (
     <main className="app-shell app-shell--with-nav app-shell--app">
