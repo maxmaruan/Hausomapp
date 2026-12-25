@@ -682,5 +682,5 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .ask .vf-portrait { width: 180px; height: 180px; flex: 0 0 auto; }
 .ask .ask-start { width: 100%; flex: 0 0 auto; margin-top: 0; }
 .ask-skip { background: transparent; color: var(--forest); text-decoration: underline; font-size: 14px; padding: 4px; }
-.cab-head > span.cab-icon { flex-direction: row; display: flex; flex: 0 0 96px; height: 96px; align-items: center; justify-content: center; border-radius: 12px; background: var(--mint); color: var(--forest); }
-.cab-card--requests .cab-icon { background: var(--white); }
+.cab-head > span.cab-icon { flex: 0 0 auto; flex-direction: row; padding: 12px 4px 12px 8px; }
+.cab-card--requests .cab-icon { color: var(--white); }
