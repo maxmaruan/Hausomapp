@@ -332,19 +332,8 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .chat-send-button { width: 46px; height: 46px; flex: 0 0 auto; border-radius: 50%; background: var(--forest); color: var(--white); display: grid; place-items: center; }
 
 /* Profile hero — big photo lead */
-.profile-hero { position: relative; width: 100%; height: 260px; border-radius: 24px; overflow: hidden; margin-bottom: 16px; background: var(--mint); }
-.profile-hero-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
-.profile-hero-settings { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.85); backdrop-filter: blur(6px); color: var(--forest); }
-.profile-hero-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 20px 20px; background: linear-gradient(180deg, rgba(18,60,40,0) 0%, rgba(18,60,40,.82) 100%); color: var(--white); }
-.profile-hero-overlay h1 { margin: 6px 0 0; font-size: 26px; letter-spacing: -.6px; }
-.profile-hero-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.18); backdrop-filter: blur(4px); font-size: 11px; font-weight: 700; letter-spacing: .3px; }
-.profile-hero-meta { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 13px; opacity: .92; }
 
 /* Profile stats row */
-.profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-.profile-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; border-radius: 16px; background: var(--white); box-shadow: 0 4px 14px rgba(0,0,0,.05); }
-.profile-stat strong { font-size: 20px; font-weight: 700; color: var(--forest); letter-spacing: -.4px; }
-.profile-stat span { font-size: 11px; color: var(--forest); opacity: .6; }
 
 /* Profile living-habits block */
 .profile-about { margin-bottom: 22px; }
@@ -635,20 +624,34 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .chat-sheet-head button { display: flex; align-items: center; gap: 6px; padding: 8px 0; }
 .chat-sheet-item { display: flex; align-items: center; gap: 14px; padding: 15px 0; text-align: left; }
 .chat-sheet-divider { height: 1px; background: var(--mint); }
-/* Profile: two stats and the request picker */
-.profile-stats { grid-template-columns: 1fr 1fr; }
-.request-picker { display: flex; flex-direction: column; padding: 6px 16px; border-radius: 20px; background: var(--white); color: var(--forest); }
-.request-picker button { background: transparent; color: var(--forest); text-align: left; }
-.request-picker-head { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-.request-picker-head .profile-action-text, .request-picker-select .profile-action-text { flex: 1; }
-.request-picker-head[aria-expanded="true"] { border-bottom: 1px solid var(--mint); }
-.request-picker-head[aria-expanded="true"] svg { transform: rotate(180deg); }
-.request-picker-row { display: flex; align-items: center; }
-.request-picker-select { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-.request-picker-radio { width: 20px; height: 20px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid var(--forest); }
-.request-picker-select[aria-checked="true"] .request-picker-radio { border-width: 6px; }
-.request-picker-edit { padding: 8px; }
-.request-picker-new { display: flex; align-items: center; gap: 12px; padding: 14px 0; font-weight: 700; font-size: 14px; }
-.profile-work-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-.profile-work-row .profile-action-text { flex: 1; }
 .edit-avatar { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+/* Cabinet: three large blocks */
+.cab-preview { position: relative; height: 300px; flex: 0 0 auto; border-radius: 20px; overflow: hidden; margin-bottom: 10px; }
+.cab-preview > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cab-settings { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--white); color: var(--forest); }
+.cab-info { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 14px; border-radius: 16px; background: var(--white); color: var(--forest); }
+.cab-info h1 { margin: 0 0 10px; font-size: 22px; letter-spacing: -.66px; }
+.cab-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cab-stats > span { display: flex; align-items: center; gap: 8px; }
+.cab-stats span span { display: flex; flex-direction: column; }
+.cab-stats strong { font-size: 16px; }
+.cab-stats small { font-size: 12px; }
+.cab-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--white); color: var(--forest); }
+.cab-card button { background: transparent; color: var(--forest); text-align: left; }
+.cab-head { display: flex; align-items: center; gap: 14px; padding: 0; }
+.cab-head img { width: 96px; height: 96px; flex: 0 0 auto; border-radius: 14px; object-fit: cover; }
+.cab-head > span { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.cab-head small { font-size: 14px; }
+.cab-head strong { font-size: 22px; line-height: 1.1; letter-spacing: -.66px; }
+.cab-head[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.cab-card--requests { background: var(--forest); }
+.cab-card--requests .cab-head, .cab-card--requests .cab-head button { color: var(--white); }
+.cab-request { display: flex; align-items: center; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--white); }
+.cab-request--on { background: var(--mint); }
+.cab-request-select { flex: 1; display: flex; padding: 8px 0; }
+.cab-request-select strong { font-size: 16px; }
+.cab-request-select small { font-size: 14px; }
+.cab-request-edit { padding: 10px; }
+.cab-card .cab-new { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 18px; border-radius: 14px; background: var(--white); font-size: 16px; }
+.cab-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cab-card .cab-tiles button { display: flex; flex-direction: column; gap: 14px; padding: 14px; border-radius: 14px; background: var(--mint); font-size: 16px; }
