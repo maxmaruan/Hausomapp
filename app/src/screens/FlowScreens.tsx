@@ -4,9 +4,7 @@ import {
   ShieldAlert, ShieldCheck, UserRound, Wallet,
 } from 'lucide-react';
 import { ActionBar, Hero, Page, Row } from '../components/Page';
-import { ProfileData, RequestData } from '../types';
-import { TagPicker } from '../components/TagPicker';
-import { lifestyleTags } from '../data/vocabulary';
+import { RequestData } from '../types';
 
 type Go = () => void;
 
@@ -118,43 +116,68 @@ export function Subscription({ onBack }: { onBack: Go }) {
 }
 
 /* Trust & verification: identity, work email, social profile. */
-export function Verification({ onBack, onIdentity }: { onBack: Go; onIdentity: Go }) {
-  const [step, setStep] = useState<'list' | 'email' | 'code' | 'social'>('list');
-  const [done, setDone] = useState<string[]>([]);
+const trustSteps = [
+  ['id', ShieldCheck, 'Passport', 'Prove you are who you say'],
+  ['social', BadgeCheck, 'Social profiles', 'Link Instagram or LinkedIn'],
+  ['work', Briefcase, 'Work email', 'Confirm where you work'],
+  ['reference', MessageSquare, 'References', 'Ask someone who knows you'],
+] as const;
+
+export function Verification({ done, onDone, onBack, back = 'Profile', bar }: {
+  done: string[]; onDone: (id: string) => void; onBack: Go; back?: string; bar?: React.ReactNode;
+}) {
+  const [step, setStep] = useState<'list' | 'id' | 'checking' | 'social' | 'work' | 'code' | 'reference'>('list');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const mark = (k: string) => { setDone((d) => (d.includes(k) ? d : [...d, k])); setStep('list'); };
-  const tick = (k: string) => (done.includes(k) ? <span className="check check--on"><Check size={14} /></span> : undefined);
-  if (step === 'email')
+  const list = () => setStep('list');
+  const mark = (id: string) => {
+    onDone(id);
+    list();
+  };
+  if (step === 'id') return <IdDocument onBack={list} onPhoto={() => setStep('checking')} />;
+  if (step === 'checking') return <Checked verified={false} onNext={() => mark('id')} />;
+  if (step === 'work')
     return (
       <Hero title="Where do you work?" text="We send a code to your work email."
-        bar={<ActionBar link="Back" onLink={() => setStep('list')} label="Send code" onClick={() => setStep('code')} />}>
+        bar={<ActionBar link="Back" onLink={list} label="Send code" onClick={() => setStep('code')} />}>
         <input className="line-input" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
       </Hero>
     );
   if (step === 'code')
     return (
       <Hero title="Check your inbox" text="Type the 6-digit code we sent you."
-        bar={<ActionBar link="Back" onLink={() => setStep('email')} label="Confirm" onClick={() => mark('work')} />}>
+        bar={<ActionBar link="Back" onLink={() => setStep('work')} label="Confirm" onClick={() => mark('work')} />}>
         <input className="line-input" placeholder="000000" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} />
       </Hero>
     );
   if (step === 'social')
     return (
       <Hero title="Connect a profile" text="Shown on your profile only if you connect it."
-        bar={<ActionBar link="Back" onLink={() => setStep('list')} label="Done" onClick={() => setStep('list')} />}>
+        bar={<ActionBar link="Back" onLink={list} label="Done" onClick={list} />}>
         <div className="rows rows--wide">
           <Row icon={UserRound} title="Instagram" sub="Sign in to connect" onClick={() => mark('social')} />
           <Row icon={Briefcase} title="LinkedIn" sub="Sign in to connect" onClick={() => mark('social')} />
         </div>
       </Hero>
     );
+  if (step === 'reference')
+    return (
+      <Hero title="Ask for a reference" text="A friend, host or former flatmate writes a few lines about you."
+        bar={<ActionBar link="Back" onLink={list} label="Send request" onClick={() => mark('reference')} />}>
+        <input className="line-input" type="email" placeholder="Their email" />
+      </Hero>
+    );
   return (
-    <Page title="Add more trust" sub="Optional. Shared only when you choose to." back="Profile" onBack={onBack}>
-      <div className="rows">
-        <Row icon={ShieldCheck} title="Identity" sub="Face ID and document check" onClick={onIdentity} />
-        <Row icon={Briefcase} title="Employment" sub="Confirm your work email" onClick={() => setStep('email')} end={tick('work')} />
-        <Row icon={BadgeCheck} title="Social profile" sub="Instagram or LinkedIn" onClick={() => setStep('social')} end={tick('social')} />
+    <Page title="Add more trust" sub="Every step makes people more likely to say yes. You choose what to share." back={back} onBack={onBack} bar={bar}>
+      <div className="big-tiles">
+        {trustSteps.map(([id, Icon, title, text]) => (
+          <button key={id} onClick={() => setStep(id)}>
+            <Icon size={36} strokeWidth={1.4} />
+            {done.includes(id) && <span className="check check--on big-tiles-check"><Check size={14} /></span>}
+            <strong>{title}</strong>
+            <small>{id === 'reference' && done.includes(id) ? 'Request sent' : text}</small>
+          </button>
+        ))}
       </div>
     </Page>
   );
@@ -216,21 +239,13 @@ export function IdDocument({ onBack, onPhoto }: { onBack: Go; onPhoto: Go }) {
   );
 }
 
-export function EditProfile({ profile, setProfile, onBack }: {
-  profile: ProfileData; setProfile: (updater: (prev: ProfileData) => ProfileData) => void; onBack: Go;
-}) {
+export function EditProfile({ onBack }: { onBack: Go }) {
   return (
     <Page title="Edit profile" back="Profile" onBack={onBack} bar={<ActionBar label="Save changes" onClick={onBack} />}>
       <Row icon={ImagePlus} title="Photo" end={<img className="edit-avatar" src="figma/avatar-1.png" alt="Your photo" />} />
       <input className="line-input" aria-label="Name" defaultValue="Marie" />
+      <input className="line-input" aria-label="Age" inputMode="numeric" defaultValue="44" />
       <input className="line-input" aria-label="City" defaultValue="Berlin, Kreuzberg" />
-      <textarea className="wizard-textarea" aria-label="About you" maxLength={280} value={profile.bio}
-        onChange={(event) => setProfile((prev) => ({ ...prev, bio: event.target.value }))} />
-      <TagPicker options={lifestyleTags} selected={profile.lifestyleTags}
-        onToggle={(id) => setProfile((prev) => ({
-          ...prev,
-          lifestyleTags: prev.lifestyleTags.includes(id) ? prev.lifestyleTags.filter((t) => t !== id) : [...prev.lifestyleTags, id],
-        }))} />
     </Page>
   );
 }

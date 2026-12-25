@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, CreditCard, HelpCircle, Leaf, LogOut, Pencil, Plus, Send, Settings, ShieldCheck, UserRound, Video } from 'lucide-react';
+import { ChevronDown, CreditCard, HelpCircle, House, LogOut, Pencil, Plus, Search, Send, Settings, ShieldCheck, UserRound } from 'lucide-react';
 import { NavTab, RequestData } from '../types';
 import { BottomNav } from '../components/BottomNav';
 import { StatusBar } from '../components/StatusBar';
@@ -65,25 +65,27 @@ export function ProfileScreen({
             </button>
             {pickerOpen && (
               <>
-                {requests.map((request, index) => (
-                  <div className={`cab-request ${index === activeRequest ? 'cab-request--on' : ''}`} key={index}>
-                    <button className="cab-request-select" role="radio" aria-checked={index === activeRequest} onClick={() => {
-                      onSelectRequest(index);
-                      setPickerOpen(false);
-                    }}>
-                      <span className="profile-action-text">
+                <div className="big-tiles">
+                  {requests.map((request, index) => (
+                    <div className={`req-tile ${index === activeRequest ? 'req-tile--on' : ''}`} key={index}>
+                      <button role="radio" aria-checked={index === activeRequest} onClick={() => {
+                        onSelectRequest(index);
+                        setPickerOpen(false);
+                      }}>
+                        {request.lookingFor === 'entire-home' ? <House size={36} strokeWidth={1.4} /> : <Search size={36} strokeWidth={1.4} />}
                         <strong>{summary(request).title}</strong>
                         <small>{summary(request).sub}</small>
-                      </span>
-                    </button>
-                    <button className="cab-request-edit" aria-label={`Edit ${summary(request).title}`} onClick={() => onEditRequest(index)}>
-                      <Pencil size={24} strokeWidth={1.6} />
-                    </button>
-                  </div>
-                ))}
-                <button className="cab-new" onClick={onNewRequest}>
-                  <Plus size={22} /> New request
-                </button>
+                      </button>
+                      <button className="req-tile-edit" aria-label={`Edit ${summary(request).title}`} onClick={() => onEditRequest(index)}>
+                        <Pencil size={22} strokeWidth={1.6} />
+                      </button>
+                    </div>
+                  ))}
+                  <button className="req-add" onClick={onNewRequest}>
+                    <Plus size={44} strokeWidth={1.4} />
+                    <strong>Add request</strong>
+                  </button>
+                </div>
               </>
             )}
           </div>
@@ -98,18 +100,17 @@ export function ProfileScreen({
               <ChevronDown size={28} />
             </button>
             {workOpen && (
-              <div className="cab-tiles">
-                {([
-                  [UserRound, 'Edit profile', () => onOpen('editProfile')],
-                  [Leaf, 'About you', () => onOpenProfileSetup(1)],
-                  [Video, 'Video intro', () => onOpenProfileSetup(2)],
-                  [ShieldCheck, 'Trust & verification', () => onOpen('verification')],
-                ] as const).map(([Icon, title, go]) => (
-                  <button key={title} onClick={go}>
-                    <Icon size={36} strokeWidth={1.4} />
-                    {title}
-                  </button>
-                ))}
+              <div className="big-tiles">
+                <button onClick={() => onOpenProfileSetup(1)}>
+                  <UserRound size={36} strokeWidth={1.4} />
+                  <strong>About you</strong>
+                  <small>Bio, work, lifestyle, video</small>
+                </button>
+                <button onClick={() => onOpen('verification')}>
+                  <ShieldCheck size={36} strokeWidth={1.4} />
+                  <strong>Trust</strong>
+                  <small>Passport, socials, references</small>
+                </button>
               </div>
             )}
           </div>
@@ -120,6 +121,9 @@ export function ProfileScreen({
         <>
           <button className="settings-overlay" onClick={() => setSettingsOpen(false)} aria-label="Close settings" />
           <div className="settings-sheet">
+            <button className="settings-sheet-item" onClick={() => onOpen('editProfile')}>
+              <UserRound size={16} /> Edit profile
+            </button>
             <button className="settings-sheet-item">
               <Settings size={16} /> Settings
             </button>

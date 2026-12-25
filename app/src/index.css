@@ -646,15 +646,6 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .cab-head[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .cab-card--requests { background: var(--forest); }
 .cab-card--requests .cab-head, .cab-card--requests .cab-head button { color: var(--white); }
-.cab-request { display: flex; align-items: center; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--white); }
-.cab-request--on { background: var(--mint); }
-.cab-request-select { flex: 1; display: flex; padding: 8px 0; }
-.cab-request-select strong { font-size: 16px; }
-.cab-request-select small { font-size: 14px; }
-.cab-request-edit { padding: 10px; }
-.cab-card .cab-new { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 18px; border-radius: 14px; background: var(--white); font-size: 16px; }
-.cab-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.cab-card .cab-tiles button { display: flex; flex-direction: column; gap: 14px; padding: 14px; border-radius: 14px; background: var(--mint); font-size: 16px; }
 /* Seeker card: full width, as in the reference layout */
 .match-card--person .mc-photo { border-bottom: 3px solid var(--white); border-radius: 7px 7px 20px 20px; height: 183px; }
 .match-card--person .mc-body { padding-top: 8px; gap: 21px; }
@@ -668,3 +659,20 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .match-card--person .mc-photo { height: 177px; }
 .match-card--person .mc-main { gap: 15px; }
 .match-card--person .mc-body { padding-top: 8px; }
+/* Big square choices, used for requests, profile work and trust */
+.big-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big-tiles > button, .req-tile, .req-add, .cab-card .big-tiles button { border-radius: 16px; background: var(--mint); color: var(--forest); text-align: left; }
+.big-tiles > button, .req-tile > button:first-child { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 148px; padding: 16px; }
+.big-tiles strong { font-size: 16px; line-height: 1.2; }
+.big-tiles small { font-size: 12px; line-height: 1.3; }
+.pg .big-tiles > button { background: var(--white); }
+.big-tiles-check { position: absolute; top: 14px; right: 14px; }
+.req-tile { position: relative; display: flex; border: 3px solid transparent; }
+.req-tile > button:first-child { flex: 1; min-height: 142px; padding: 13px; }
+.req-tile--on { background: var(--forest); }
+.cab-card--requests .req-tile { border-color: var(--white); }
+.cab-card--requests .req-tile button, .cab-card--requests .req-add { color: var(--forest); }
+.cab-card--requests .req-tile { background: var(--white); }
+.cab-card--requests .req-tile--on { background: var(--mint); }
+.req-tile .req-tile-edit { position: absolute; top: 8px; right: 8px; padding: 8px; }
+.cab-card--requests .big-tiles .req-add { align-items: center; justify-content: center; text-align: center; background: var(--white); }

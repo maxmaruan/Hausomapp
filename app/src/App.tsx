@@ -18,7 +18,7 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { ProfileSetupScreen } from './screens/ProfileSetupScreen';
 import { RequestWizardScreen } from './screens/RequestWizardScreen';
 import {
-  Checked, Documents, EditProfile, IdDocument, Incoming, Matched, MyRequest, Report, RequestSent, Scanning, SharePhone,
+  Documents, EditProfile, Incoming, Matched, MyRequest, Report, RequestSent, Scanning, SharePhone,
   Subscription, Verification, Viewing, Welcome,
 } from './screens/FlowScreens';
 
@@ -26,9 +26,8 @@ const initialProfile: ProfileData = {
   bio: '',
   lifestyleTags: [],
   videoIntro: false,
-  employed: false,
-  socialHandle: '',
-  socialVerified: false,
+  job: '',
+  trust: [],
 };
 
 const initialRequest: RequestData = {
@@ -168,9 +167,6 @@ function App() {
   if (screen === 'verify') return <VerifyScreen onContinue={() => setScreen('scanning')} />;
   if (screen === 'scanning') return <Scanning onDone={scanned} />;
   if (screen === 'welcome') return <Welcome onRequest={() => editRequest(0)} />;
-  if (screen === 'idDocument') return <IdDocument onBack={() => setScreen('verification')} onPhoto={() => setScreen('checking')} />;
-  if (screen === 'checking') return <Checked verified={false} onNext={() => setScreen('verified')} />;
-  if (screen === 'verified') return <Checked verified onNext={() => setScreen('verification')} />;
 
   const threadName = getMatch(chatThreads.find((t) => t.id === selectedThreadId)?.matchId ?? '')?.name ?? 'Marie';
   const toThread = () => setScreen(selectedThreadId ? 'chatDetail' : 'chatList');
@@ -183,9 +179,13 @@ function App() {
   if (screen === 'documents') return <Documents name={threadName} onBack={toThread} />;
   if (screen === 'report') return <Report onBack={toThread} />;
   if (screen === 'subscription') return <Subscription onBack={() => setScreen('profile')} />;
-  if (screen === 'verification') return <Verification onBack={() => setScreen('profile')} onIdentity={() => setScreen('idDocument')} />;
+  if (screen === 'verification')
+    return (
+      <Verification done={profile.trust} onBack={() => setScreen('profile')}
+        onDone={(id) => setProfile((prev) => ({ ...prev, trust: [...new Set([...prev.trust, id])] }))} />
+    );
   if (screen === 'editProfile')
-    return <EditProfile profile={profile} setProfile={setProfile} onBack={() => setScreen('profile')} />;
+    return <EditProfile onBack={() => setScreen('profile')} />;
   if (screen === 'requestHome' && requests[shown])
     return (
       <MyRequest

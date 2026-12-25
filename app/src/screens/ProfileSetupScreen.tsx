@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { BadgeCheck, Camera, CheckCircle2, Lock, UserRound, Video } from 'lucide-react';
+import { Camera, CheckCircle2, UserRound, Video } from 'lucide-react';
 import { ProfileData } from '../types';
 import { lifestyleTags } from '../data/vocabulary';
 import { WizardShell } from '../components/WizardShell';
 import { TagPicker } from '../components/TagPicker';
+import { ActionBar } from '../components/Page';
+import { Verification } from './FlowScreens';
 
-const TOTAL_STEPS = 5;
+// intro, four "about you" steps, trust, done
+const TOTAL_STEPS = 7;
 
 export function ProfileSetupScreen({
   profile,
@@ -16,6 +19,7 @@ export function ProfileSetupScreen({
   profile: ProfileData;
   setProfile: (updater: (prev: ProfileData) => ProfileData) => void;
   onExit: () => void;
+  // 1 opens "about you" on its own, without the intro, trust and summary
   startAt?: number;
 }) {
   const [step, setStep] = useState(startAt);
@@ -29,13 +33,19 @@ export function ProfileSetupScreen({
     }));
   };
 
+
   const strength =
-    [profile.bio.trim().length > 0, profile.lifestyleTags.length > 0, profile.videoIntro, profile.employed, profile.socialVerified].filter(
-      Boolean,
-    ).length * 20;
+    [profile.bio.trim(), profile.job.trim(), profile.lifestyleTags.length, profile.videoIntro, profile.trust.length].filter(Boolean)
+      .length * 20;
 
   const back = () => (step === startAt ? onExit() : setStep((s) => s - 1));
-  const next = () => (startAt > 0 || step === TOTAL_STEPS - 1 ? onExit() : setStep((s) => s + 1));
+  const next = () => (startAt === 1 && step === 4 ? onExit() : setStep((s) => s + 1));
+  const forward = (label: string) => (
+    <button className="primary-button" onClick={next}>
+      {label}
+    </button>
+  );
+  const about = (n: number) => ({ step, totalSteps: TOTAL_STEPS, eyebrow: `STEP ${n} OF 4`, onBack: back });
 
   if (step === 0) {
     return (
@@ -50,29 +60,18 @@ export function ProfileSetupScreen({
           <p className="eyebrow">YOUR PROFILE</p>
           <h1>Let’s make people want to meet you</h1>
           <p className="wizard-intro-copy">
-            A complete profile gets noticed first — and skips the small talk later. Takes about two minutes, and you can stop
-            whenever you want.
+            Two parts: about you, then trust. A complete profile gets noticed first. Takes about two minutes, and you can
+            stop whenever you want.
           </p>
         </div>
       </WizardShell>
     );
   }
 
-  if (step === 1) {
+  if (step === 1)
     return (
-      <WizardShell
-        step={1}
-        totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 1 OF 3"
-        title="Tell people who you are"
-        subtitle="Two or three sentences. No need to sell yourself — just sound like you."
-        onBack={back}
-        footer={
-          <button className="primary-button" onClick={next}>
-            Continue
-          </button>
-        }
-      >
+      <WizardShell {...about(1)} title="Tell people who you are" subtitle="Two or three sentences. People read this first, before they say yes."
+        footer={forward('Continue')}>
         <textarea
           className="wizard-textarea"
           placeholder="I'm a quiet-ish product designer who cooks too much pasta and is always down for a walk by the canal…"
@@ -81,34 +80,30 @@ export function ProfileSetupScreen({
           onChange={(event) => setProfile((prev) => ({ ...prev, bio: event.target.value }))}
         />
         <span className="wizard-char-count">{profile.bio.length} / 280</span>
-        <p className="wizard-section-label">WHAT DESCRIBES YOUR LIFESTYLE?</p>
+      </WizardShell>
+    );
+
+  if (step === 2)
+    return (
+      <WizardShell {...about(2)} title="What do you do?" subtitle="It helps people picture your days, and feel sure about the rent."
+        footer={forward('Continue')}>
+        <input className="line-input" aria-label="Job" placeholder="Job or studies" value={profile.job}
+          onChange={(event) => setProfile((prev) => ({ ...prev, job: event.target.value }))} />
+      </WizardShell>
+    );
+
+  if (step === 3)
+    return (
+      <WizardShell {...about(3)} title="How do you live?" subtitle="We match you with people whose habits fit yours."
+        footer={forward('Continue')}>
         <TagPicker options={lifestyleTags} selected={profile.lifestyleTags} onToggle={toggleTag} />
       </WizardShell>
     );
-  }
 
-  if (step === 2) {
+  if (step === 4)
     return (
-      <WizardShell
-        step={2}
-        totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 2 OF 3"
-        title="Say hi on camera"
-        subtitle="Thirty seconds, no script. A face and a voice build trust faster than any paragraph — this isn't a job interview, just enough to get the vibe."
-        onBack={back}
-        footer={
-          <>
-            <button className="primary-button" onClick={next}>
-              Continue
-            </button>
-            {!profile.videoIntro && (
-              <button className="wizard-skip" onClick={next}>
-                Skip for now
-              </button>
-            )}
-          </>
-        }
-      >
+      <WizardShell {...about(4)} title="Say hi on camera" subtitle="Optional. Thirty seconds, no script. A face and a voice build trust faster than any paragraph."
+        footer={forward(profile.videoIntro ? 'Continue' : 'Skip for now')}>
         {profile.videoIntro ? (
           <div className="video-confirmed">
             <CheckCircle2 size={22} />
@@ -134,65 +129,15 @@ export function ProfileSetupScreen({
         )}
       </WizardShell>
     );
-  }
 
-  if (step === 3) {
+  if (step === 5)
     return (
-      <WizardShell
-        step={3}
-        totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 3 OF 3"
-        title="Build a little more trust"
-        subtitle="Verified details help your requests get accepted faster. Everything here is optional, and private until you choose to share it."
-        onBack={back}
-        footer={
-          <button className="primary-button" onClick={next}>
-            Continue
-          </button>
-        }
-      >
-        <button
-          className={`wizard-toggle-row ${profile.employed ? 'wizard-toggle-row--on' : ''}`}
-          onClick={() => setProfile((prev) => ({ ...prev, employed: !prev.employed }))}
-        >
-          <span>
-            <strong>I’m officially employed</strong>
-            <small>Shown to matches as a verified badge, not your employer’s name.</small>
-          </span>
-          <span className="wizard-switch" />
-        </button>
-
-        <div className="wizard-social-row">
-          <div>
-            <strong>Instagram or LinkedIn</strong>
-            <small>One link is enough — it just has to be really you.</small>
-          </div>
-          <div className="wizard-social-input">
-            <input
-              type="text"
-              placeholder="@yourhandle"
-              value={profile.socialHandle}
-              onChange={(event) => setProfile((prev) => ({ ...prev, socialHandle: event.target.value, socialVerified: false }))}
-            />
-            <button
-              className="wizard-verify-button"
-              disabled={!profile.socialHandle.trim()}
-              onClick={() => setProfile((prev) => ({ ...prev, socialVerified: true }))}
-            >
-              {profile.socialVerified ? <BadgeCheck size={16} /> : 'Verify'}
-            </button>
-          </div>
-        </div>
-
-        <p className="wizard-note">
-          <Lock size={13} /> ID verification happens later, right before you move in — no need to upload anything now.
-        </p>
-      </WizardShell>
+      <Verification done={profile.trust} back="Back" onBack={back} bar={<ActionBar label="Finish profile" onClick={next} />}
+        onDone={(id) => setProfile((prev) => ({ ...prev, trust: [...new Set([...prev.trust, id])] }))} />
     );
-  }
 
   return (
-    <WizardShell step={4} totalSteps={TOTAL_STEPS} onBack={back} bare footer={<button className="primary-button" onClick={onExit}>Back to profile</button>}>
+    <WizardShell step={6} totalSteps={TOTAL_STEPS} onBack={back} bare footer={<button className="primary-button" onClick={onExit}>Back to profile</button>}>
       <div className="wizard-intro">
         <span className="wizard-intro-icon">
           <CheckCircle2 size={28} />

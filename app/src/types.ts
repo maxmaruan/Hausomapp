@@ -17,8 +17,8 @@ export type Screen =
   | 'profile'
   | 'myProfile'
   | 'myRequest'
-  | 'scanning' | 'welcome' | 'idDocument' | 'editProfile' | 'requestSent' | 'incoming' | 'matched' | 'viewing' | 'sharePhone'
-  | 'documents' | 'report' | 'subscription' | 'verification' | 'checking' | 'verified' | 'requestHome';
+  | 'scanning' | 'welcome' | 'editProfile' | 'requestSent' | 'incoming' | 'matched' | 'viewing' | 'sharePhone'
+  | 'documents' | 'report' | 'subscription' | 'verification' | 'requestHome';
 
 export type NavTab = 'meet' | 'favorite' | 'chat' | 'profile';
 
@@ -31,9 +31,9 @@ export interface ProfileData {
   bio: string;
   lifestyleTags: string[];
   videoIntro: boolean;
-  employed: boolean;
-  socialHandle: string;
-  socialVerified: boolean;
+  job: string;
+  // ids of the finished trust steps
+  trust: string[];
 }
 
 export interface RequestData {
