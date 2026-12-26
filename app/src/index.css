@@ -752,3 +752,4 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 /* The picture gives up height first, so the caption never runs into the bottom edge */
 .hero-screen { padding-bottom: 24px; }
 .hero-screen > .hero-image { flex: 0 1 390px; min-height: 160px; }
+.ob-fig .ph-card { flex-direction: column; gap: 12px; }

@@ -1,3 +1,4 @@
+import { ImagePlus } from 'lucide-react';
 import { ActionBar } from '../components/Page';
 import { StatusBar } from '../components/StatusBar';
 
@@ -14,6 +15,7 @@ export function PhotoScreen({ onContinue }: { onContinue: () => void }) {
         </div>
 
         <button className="ph-card" onClick={onContinue}>
+          <ImagePlus size={32} />
           Upload photo
         </button>
 
