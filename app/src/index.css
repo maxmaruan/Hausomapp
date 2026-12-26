@@ -718,7 +718,7 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .ob-fig .ob-cancel { margin: auto 0 calc(90 * var(--u) - 19px); padding: 0; min-height: 19px; }
 .ob-fig .nm-fields { margin-top: calc(117 * var(--u)); gap: calc(60 * var(--u)); flex: 0 0 auto; }
 .ob-fig .nm-field { gap: 20px; }
-.ob-fig .ph-card { flex: 0 0 auto; margin-top: calc(60 * var(--u)); height: calc(198 * var(--u)); width: calc(100% + 48px); max-width: none; }
+.ob-fig .ph-card { flex: 0 0 auto; margin-top: calc(60 * var(--u)); height: calc(198 * var(--u)); width: 250px; max-width: 100%; border-radius: 18px; }
 .ob-fig .action-bar { margin-top: auto; width: calc(100% + 48px); }
 /* Face ID card: 13px from the sides, from 58 down to the bottom edge */
 .stage--mint.ob-fig:has(.vf-card) { padding: calc(58 * var(--u)) 13px 12px; }
@@ -743,3 +743,12 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 /* First-request popup covers the whole screen, menu included */
 .ask { position: absolute; inset: 0; z-index: 40; display: flex; padding: 12px; background: rgba(0,0,0,.45); }
 .ask .vf-card { flex: 1; max-width: none; max-height: none; height: 100%; justify-content: center; border-radius: 24px; }
+/* Login: Figma gaps (390x844) with token minimums, so nothing sticks together on short screens */
+.stage--mint.ob-fig:has(.lg-main) { --u: clamp(0px, calc((100dvh - 500px) / 344), 1px); padding: max(8px, calc(63 * var(--u))) 24px max(16px, calc(90 * var(--u) - 19px)); overflow-y: auto; }
+.ob-fig:has(.lg-main) .ob-tile { flex: 0 0 auto; margin-bottom: max(24px, calc(68 * var(--u))); }
+.ob-fig .lg-main { flex: 0 0 auto; gap: max(24px, calc(60 * var(--u))); }
+.ob-fig .lg-buttons { gap: 10px; }
+.ob-fig:has(.lg-main) .ob-cancel { flex: 0 0 auto; margin: max(24px, calc(80 * var(--u))) 0 0; }
+/* The picture gives up height first, so the caption never runs into the bottom edge */
+.hero-screen { padding-bottom: 24px; }
+.hero-screen > .hero-image { flex: 0 1 390px; min-height: 160px; }
