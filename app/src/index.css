@@ -42,10 +42,12 @@ button { border: 0; cursor: pointer; }
 
 .splash-illustration { position: absolute; left: 50%; width: 155%; max-width: 620px; transition: transform 1.4s cubic-bezier(.22,.75,.25,1), opacity 1.2s ease; z-index: 1; }
 .splash-illustration img { width: 100%; display: block; }
-.splash-illustration--top { top: -6%; transform: translate(-39%, -100%); opacity: 0; }
-.splash-illustration--bottom { bottom: -6%; transform: translate(-40%, 100%); opacity: 0; }
-.splash-illustration--visible.splash-illustration--top { transform: translate(-39%, -18%); opacity: 1; }
-.splash-illustration--visible.splash-illustration--bottom { transform: translate(-40%, 18%); opacity: 1; }
+/* The fingertips (38.3% of each picture's width) sit on the centre line, a set distance from the logo, on any screen */
+.splash-screen { --splash-clear: calc(24px + clamp(16px, 3dvh, 24px)); }
+.splash-illustration--top { bottom: calc(50% + var(--splash-clear)); transform: translate(-38.3%, -100%); opacity: 0; }
+.splash-illustration--bottom { top: calc(50% + var(--splash-clear)); transform: translate(-38.3%, 100%); opacity: 0; }
+.splash-illustration--visible.splash-illustration--top { transform: translate(-38.3%, 1.15%); opacity: 1; }
+.splash-illustration--visible.splash-illustration--bottom { transform: translate(-38.3%, -.85%); opacity: 1; }
 
 .intro-screen { position: relative; min-height: 100vh; background: var(--forest); color: var(--cloud); overflow: hidden; animation: screen-in .72s cubic-bezier(.22,.75,.25,1) both; }
 .intro-copy { position: relative; z-index: 2; padding: 74px 24px 0; animation: fade-up .6s .2s ease both; }
@@ -753,3 +755,16 @@ blockquote { margin: 0 0 20px; padding: 15px 16px; border-left: 3px solid var(--
 .hero-screen { padding-bottom: 24px; }
 .hero-screen > .hero-image { flex: 0 1 390px; min-height: 160px; }
 .ob-fig .ph-card { flex-direction: column; gap: 12px; }
+/* In a phone browser the system status bar is already above the page, so the 44px the frames keep for it is taken back */
+@media (max-width: 599px) {
+  .app-shell--app .screen-content, .app-shell--mint .screen-content { padding-top: 12px; }
+  .meet-screen { padding-top: 20px; }
+  .stage--mint:not(.ob-wizard) { padding-top: 16px; }
+  .ob-wizard-top { padding-top: 16px; }
+  .ob-wizard .ob-wizard-body { padding-top: clamp(20px, calc(17vh - 44px), 96px); }
+  .hero-screen { padding-top: clamp(28px, calc(21vh - 44px), 136px); }
+  .intro-copy { padding-top: 30px; }
+  .role-body { padding-top: 16px; }
+  .stage--mint.ob-fig:not(.ob-wizard) { padding-top: max(16px, calc(63 * var(--u) - 44px)); }
+  .stage--mint.ob-fig:has(.vf-card) { padding-top: 12px; }
+}
