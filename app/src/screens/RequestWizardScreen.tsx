@@ -59,22 +59,11 @@ export function RequestWizardScreen({
 
   if (step === 1) {
     return (
-      <WizardShell step={1} totalSteps={TOTAL_STEPS} eyebrow="STEP 1 OF 6" title="What are you looking for?"
-        subtitle="A few lines in your own words. People read this first." onBack={back}
-        footer={<button className="primary-button" disabled={!request.about.trim()} onClick={next}>Continue</button>}>
-        <textarea className="wizard-textarea" aria-label="What are you looking for" placeholder="I’m looking for…" value={request.about}
-          onChange={(event) => setRequest((prev) => ({ ...prev, about: event.target.value }))} />
-      </WizardShell>
-    );
-  }
-
-  if (step === 2) {
-    return (
       <WizardShell
-        step={2}
+        step={1}
         totalSteps={TOTAL_STEPS}
-        eyebrow="STEP 2 OF 6"
-        title="Which kind?"
+        eyebrow="STEP 1 OF 6"
+        title="Looking or renting out?"
         onBack={back}
         footer={
           <button className="primary-button" onClick={next}>
@@ -103,6 +92,17 @@ export function RequestWizardScreen({
             );
           })}
         </div>
+      </WizardShell>
+    );
+  }
+
+  if (step === 2) {
+    return (
+      <WizardShell step={2} totalSteps={TOTAL_STEPS} eyebrow="STEP 2 OF 6" title="Leave a message"
+        subtitle="Optional. A short note people see with your request." onBack={back}
+        footer={<button className="primary-button" onClick={next}>{request.about.trim() ? 'Continue' : 'Skip'}</button>}>
+        <textarea className="wizard-textarea" aria-label="Message" placeholder="Hi, I’m…" value={request.about}
+          onChange={(event) => setRequest((prev) => ({ ...prev, about: event.target.value }))} />
       </WizardShell>
     );
   }
@@ -186,7 +186,7 @@ export function RequestWizardScreen({
         <section className="screen-content pg">
           <h1 className="pg-title">Your request</h1>
           <img className="pg-photo" src="figma/apartment-1.png" alt="Your place" />
-          <p className="pg-sub pg-about">{request.about}</p>
+          {request.about && <p className="pg-sub pg-about">{request.about}</p>}
           <p className="pg-sub"><strong>{request.placeType} in {request.location}</strong></p>
           <p className="pg-sub">{request.moveInDate || 'Flexible dates'} · {request.placePrice} € / month</p>
           <p className="pg-sub">{[request.placeSize && `${request.placeSize} m²`, request.rooms && `${request.rooms} rooms`, request.floor && `${request.floor} floor`, request.deposit && `${request.deposit} € deposit`].filter(Boolean).join(' · ')}</p>
@@ -338,8 +338,8 @@ export function RequestWizardScreen({
   const durationLabel = durationOptions.find((option) => option.id === request.duration)?.label;
   const picked = [...lifestyleTags.filter((t) => request.lifestyleTags.includes(t.id)), ...mustHaveTags.filter((t) => request.mustHaves.includes(t.id))];
   const fields: [typeof DoorOpen, string, number][] = [
-    [PenLine, request.about, 1],
-    [DoorOpen, lookingForLabel ?? '', 2],
+    [DoorOpen, lookingForLabel ?? '', 1],
+    [PenLine, request.about || 'Add a message', 2],
     [CalendarDays, `${request.moveInDate || 'Flexible move-in'} · ${durationLabel}`, 3],
     [MapPin, request.location, 3],
     [HandCoins, `€${request.budgetMin} – €${request.budgetMax} / month`, 4],
@@ -367,7 +367,7 @@ export function RequestWizardScreen({
         ) : (
           <>
             <img className="pg-photo" src="figma/profile-photo.jpg" alt="Marie" />
-            <p className="pg-sub pg-about">{request.about}</p>
+            {request.about && <p className="pg-sub pg-about">{request.about}</p>}
             <p className="pg-sub"><strong>Marie, 44</strong> · {lookingForLabel} · {request.location}</p>
             <p className="pg-sub">{request.moveInDate || 'Flexible move-in'} · €{request.budgetMin} – €{request.budgetMax} / month</p>
             <div className="pg-chips">{picked.map((t) => <span className="pg-tag" key={t.id}>{t.label}</span>)}</div>
